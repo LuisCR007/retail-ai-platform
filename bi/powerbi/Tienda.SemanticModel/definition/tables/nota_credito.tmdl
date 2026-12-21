@@ -1,0 +1,47 @@
+table nota_credito
+
+	column id
+		dataType: int64
+		sourceColumn: id
+		summarizeBy: none
+
+	column pedido_id
+		dataType: int64
+		sourceColumn: pedido_id
+		summarizeBy: none
+
+	column creado
+		dataType: dateTime
+		sourceColumn: creado
+		summarizeBy: none
+
+	column valor_venta
+		dataType: decimal
+		sourceColumn: valor_venta
+		summarizeBy: sum
+
+	column igv
+		dataType: decimal
+		sourceColumn: igv
+		summarizeBy: sum
+
+	column total
+		dataType: decimal
+		sourceColumn: total
+		summarizeBy: sum
+
+	measure 'Devoluciones' = SUM(nota_credito[valor_venta])
+		formatString: #,0.00
+
+	measure 'Devoluciones %' = DIVIDE([Devoluciones], [Ventas brutas])
+		formatString: 0.0%
+
+	partition nota_credito = m
+		mode: import
+		source =
+			let
+				Origen_ = Leer("nota_credito"),
+				Tipos = Table.TransformColumnTypes(Origen_, {{"id", Int64.Type}, {"pedido_id", Int64.Type}, {"creado", type datetime}, {"valor_venta", type number}, {"igv", type number}, {"total", type number}}, "en-US")
+			in
+				Tipos
+

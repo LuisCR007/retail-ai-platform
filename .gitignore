@@ -12,5 +12,6 @@ b.json
 c.json
 TestResults/
 __pycache__/
+bi/muestra/
 .pytest_cache/
 recomendador/canastas.jsonl

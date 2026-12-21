@@ -1,0 +1,16 @@
+model Model
+	culture: es-PE
+	defaultPowerBIDataSourceVersion: powerBI_V3
+
+ref table tienda
+ref table pedido
+ref table linea_pedido
+ref table nota_credito
+ref table stock
+
+ref expression Origen
+ref expression RutaCsv
+ref expression Servidor
+ref expression Base
+ref expression Leer
+

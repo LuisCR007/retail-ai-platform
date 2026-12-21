@@ -43,6 +43,13 @@ cargo run --manifest-path buscador/Cargo.toml
 
 Consulta `GET http://127.0.0.1:8080/recomendaciones/FER-00001`. El buscador carga el archivo al arrancar (por defecto, `recomendaciones.json` en el directorio de ejecución). Devuelve un arreglo de productos, vacío si el SKU carece de reglas, o HTTP 404 si el SKU no existe.
 
+## Pruebas E2E, automatización, BI y normas
+
+- **Playwright** (`web/e2e/`): flujo de compra completo y accesibilidad básica con las APIs simuladas (`page.route`), sin backend. `cd web && npm ci && npx ng build && npx playwright install chromium && npx playwright test --project=simulado`. Contra un despliegue real (solo lectura): `BASE_URL=http://host npx playwright test --project=real`. En CI: job `web-e2e`.
+- **n8n** (`automatizacion/n8n/`): alerta de stock bajo y seguimiento postventa. `docker compose -f docker-compose.n8n.yml up` (solo 127.0.0.1:5678; flujos inactivos al importar). Destinos por variable: `PEDIDOS_URL`, `STOCK_CONSULTAS` (`LIM01:FER-00001,...`), `STOCK_UMBRAL`, `REPOSICION_WEBHOOK_URL`, `RESENA_WEBHOOK_URL`. Prueba: `python automatizacion/n8n/test_flujos.py`.
+- **Power BI** (`bi/`): modelo TMDL + medidas DAX. `python bi/muestra_csv.py` y abrir `bi/powerbi/Tienda.pbip` (ver `bi/README.md`).
+- **Normas** (`docs/NORMAS.md`): práctica → norma → evidencia, sin certificaciones.
+
 ## Despliegue
 `.github/workflows/cascada.yml`: pruebas de los 3 servicios → imágenes sin CVE críticas (Trivy) → Kubernetes (kind) dev → test → prod.
 En cada ambiente se prueba como un cliente (buscar con error de tipeo, cotizar, leer el balance) y, si falla, **rollback automático verificado**.

@@ -1,0 +1,22 @@
+# n8n local, solo en 127.0.0.1. Importa los flujos de automatizacion/n8n y los deja inactivos.
+# Uso: docker compose -f docker-compose.n8n.yml up
+# Destinos por variable de entorno (nunca credenciales en los JSON): ver README.
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.50.7
+    ports: ["127.0.0.1:5678:5678"]
+    environment:
+      N8N_HOST: 127.0.0.1
+      N8N_SECURE_COOKIE: "false"       # solo local sobre http
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"  # los flujos leen $env
+      PEDIDOS_URL: ${PEDIDOS_URL:-http://host.docker.internal:8081}
+      STOCK_CONSULTAS: ${STOCK_CONSULTAS:-LIM01:FER-00001}
+      STOCK_UMBRAL: ${STOCK_UMBRAL:-5}
+      REPOSICION_WEBHOOK_URL: ${REPOSICION_WEBHOOK_URL:-}
+      RESENA_WEBHOOK_URL: ${RESENA_WEBHOOK_URL:-}
+    volumes:
+      - ./automatizacion/n8n:/flujos:ro
+      - n8n_datos:/home/node/.n8n
+    entrypoint: ["/bin/sh", "-c", "n8n import:workflow --separate --input=/flujos/ && exec n8n start"]
+volumes:
+  n8n_datos:

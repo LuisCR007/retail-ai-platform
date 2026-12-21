@@ -1,0 +1,21 @@
+table tienda
+
+	column codigo
+		dataType: string
+		sourceColumn: codigo
+		summarizeBy: none
+
+	column nombre
+		dataType: string
+		sourceColumn: nombre
+		summarizeBy: none
+
+	partition tienda = m
+		mode: import
+		source =
+			let
+				Origen_ = Leer("tienda"),
+				Tipos = Table.TransformColumnTypes(Origen_, {{"codigo", type text}, {"nombre", type text}}, "en-US")
+			in
+				Tipos
+

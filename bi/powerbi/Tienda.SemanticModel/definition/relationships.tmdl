@@ -1,0 +1,16 @@
+relationship pedido_tienda
+	fromColumn: pedido.tienda
+	toColumn: tienda.codigo
+
+relationship linea_pedido_pedido
+	fromColumn: linea_pedido.pedido_id
+	toColumn: pedido.id
+
+relationship nota_credito_pedido
+	fromColumn: nota_credito.pedido_id
+	toColumn: pedido.id
+
+relationship stock_tienda
+	fromColumn: stock.tienda
+	toColumn: tienda.codigo
+

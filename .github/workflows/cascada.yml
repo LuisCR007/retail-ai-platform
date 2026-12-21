@@ -46,8 +46,24 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: {node-version: "24", cache: npm, cache-dependency-path: web/package-lock.json}
       - run: npm ci --no-fund && npm audit --audit-level=high && npx ng build
+  web-e2e:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: web}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: "24", cache: npm, cache-dependency-path: web/package-lock.json}
+      - run: npm ci --no-fund && npx ng build && npx playwright install --with-deps chromium
+      - name: Compra completa y accesibilidad (APIs simuladas, sin backend)
+        run: npx playwright test --project=simulado
+  automatizacion-y-bi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Flujos n8n (estructura, sin secretos) y muestra sintetica del BI
+        run: python3 automatizacion/n8n/test_flujos.py && python3 bi/test_muestra.py
   cascada:
-    needs: [buscador-rust, pedidos-dotnet, web-angular]
+    needs: [buscador-rust, pedidos-dotnet, web-angular, web-e2e, automatizacion-y-bi]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     env:

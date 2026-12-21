@@ -1,0 +1,49 @@
+"""Valida la estructura de los flujos n8n: nodos con id unico, conexiones a nodos existentes, sin secretos.
+Uso: python automatizacion/n8n/test_flujos.py  (tambien lo recoge pytest)"""
+import json
+import pathlib
+import re
+
+AQUI = pathlib.Path(__file__).parent
+FLUJOS = sorted(AQUI.glob("*.json"))
+DISPARADOR = re.compile(r"trigger|webhook", re.I)
+SECRETO = re.compile(r"api[_-]?key|password|passwd|secret|token|bearer\s+\S+|hooks\.slack|\w+:\w+@", re.I)
+
+
+def test_hay_dos_flujos():
+    assert len(FLUJOS) == 2
+
+
+def test_estructura_y_conexiones():
+    for f in FLUJOS:
+        d = json.loads(f.read_text(encoding="utf-8"))
+        nodos = {n["name"]: n for n in d["nodes"]}
+        assert len(nodos) == len(d["nodes"]), f"{f.name}: nombres repetidos"
+        assert len({n["id"] for n in d["nodes"]}) == len(d["nodes"]), f"{f.name}: ids repetidos"
+        assert d.get("active") is False
+        assert any(DISPARADOR.search(n["type"]) for n in nodos.values()), f"{f.name}: sin disparador"
+        destinos = set()
+        for origen, salidas in d["connections"].items():
+            assert origen in nodos, f"{f.name}: origen {origen} no existe"
+            for rama in salidas["main"]:
+                for c in rama:
+                    assert c["node"] in nodos, f"{f.name}: destino {c['node']} no existe"
+                    destinos.add(c["node"])
+        for n in nodos.values():
+            if not DISPARADOR.search(n["type"]):
+                assert n["name"] in destinos, f"{f.name}: {n['name']} queda huerfano"
+
+
+def test_sin_secretos_ni_credenciales():
+    for f in FLUJOS:
+        texto = f.read_text(encoding="utf-8")
+        assert '"credentials"' not in texto, f"{f.name}: lleva credenciales"
+        assert not SECRETO.search(texto), f"{f.name}: parece contener un secreto"
+        assert "$env." in texto, f"{f.name}: los destinos deben venir de variables"
+
+
+if __name__ == "__main__":
+    for nombre, fn in list(globals().items()):
+        if nombre.startswith("test_"):
+            fn()
+    print("flujos n8n ok")

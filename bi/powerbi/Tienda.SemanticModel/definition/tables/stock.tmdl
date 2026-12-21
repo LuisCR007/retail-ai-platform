@@ -1,0 +1,26 @@
+table stock
+
+	column tienda
+		dataType: string
+		sourceColumn: tienda
+		summarizeBy: none
+
+	column sku
+		dataType: string
+		sourceColumn: sku
+		summarizeBy: none
+
+	column disponible
+		dataType: int64
+		sourceColumn: disponible
+		summarizeBy: none
+
+	partition stock = m
+		mode: import
+		source =
+			let
+				Origen_ = Leer("stock"),
+				Tipos = Table.TransformColumnTypes(Origen_, {{"tienda", type text}, {"sku", type text}, {"disponible", Int64.Type}}, "en-US")
+			in
+				Tipos
+

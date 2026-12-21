@@ -1,0 +1,30 @@
+{
+  "name": "Seguimiento postventa",
+  "nodes": [
+    {
+      "parameters": {"httpMethod": "POST", "path": "pedido-creado", "responseMode": "onReceived", "options": {}},
+      "id": "m1", "name": "Pedido creado", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [0, 0], "webhookId": "pedido-creado"
+    },
+    {
+      "parameters": {"amount": 7, "unit": "days"},
+      "id": "m2", "name": "Esperar 7 días", "type": "n8n-nodes-base.wait", "typeVersion": 1.1, "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.RESENA_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'solicitud de reseña', pedido: $('Pedido creado').item.json.body.id }) }}",
+        "options": {}
+      },
+      "id": "m3", "name": "Solicitar reseña", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [440, 0]
+    }
+  ],
+  "connections": {
+    "Pedido creado": {"main": [[{"node": "Esperar 7 días", "type": "main", "index": 0}]]},
+    "Esperar 7 días": {"main": [[{"node": "Solicitar reseña", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"},
+  "active": false
+}

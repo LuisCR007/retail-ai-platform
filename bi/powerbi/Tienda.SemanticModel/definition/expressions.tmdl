@@ -1,0 +1,15 @@
+expression Origen = "csv" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+
+expression RutaCsv = "C:\ruta\a\bi\muestra" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+
+expression Servidor = "localhost" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+
+expression Base = "pedidos_local" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+
+expression Leer =
+		(tabla as text) =>
+		if Origen = "postgres" then
+			PostgreSQL.Database(Servidor, Base){[Schema = "public", Item = tabla]}[Data]
+		else
+			Table.PromoteHeaders(Csv.Document(File.Contents(RutaCsv & "\" & tabla & ".csv"), [Delimiter = ",", Encoding = 65001]), [PromoteAllScalars = true])
+
