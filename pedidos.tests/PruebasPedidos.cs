@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Xml.Linq;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Pedidos;
 using Xunit;
@@ -22,6 +23,19 @@ public class ReglasContables
         Assert.Equal(39.89m, k.Igv);                     // el resto: el total nunca cambia por redondeo
         Assert.Equal(k.Asiento.Sum(a => a.Debe), k.Asiento.Sum(a => a.Haber));
         Assert.Equal(["1212", "40111", "70121"], k.Asiento.Select(a => a.Cuenta));
+    }
+
+    [Fact]
+    public void La_nota_de_credito_es_el_extorno_y_no_devuelve_de_mas()
+    {
+        var venta = Contabilidad.Calcular([new("A", 2), new("B", 3)], Catalogo, 0.18m);
+        var nota = Contabilidad.NotaCredito([new("A", 1)], venta.Lineas, new Dictionary<string, int>(), 0.18m);
+        Assert.Equal(118.90m, nota.Total);
+        Assert.Equal(["70121", "40111", "1212"], nota.Asiento.Select(a => a.Cuenta));   // debe ventas e IGV, haber cuentas por cobrar
+        Assert.Equal(nota.Asiento.Sum(a => a.Debe), nota.Asiento.Sum(a => a.Haber));
+        Assert.Throws<ArgumentException>(() =>   // ya se devolvio 1 de 2: pedir 2 mas es devolver de mas
+            Contabilidad.NotaCredito([new("A", 2)], venta.Lineas, new Dictionary<string, int> { ["A"] = 1 }, 0.18m));
+        Assert.Throws<ArgumentException>(() => Contabilidad.NotaCredito([new("Z", 1)], venta.Lineas, new Dictionary<string, int>(), 0.18m));
     }
 
     [Theory]
@@ -75,6 +89,60 @@ public class Api(WebApplicationFactory<Program> f) : IClassFixture<WebApplicatio
         await Cliente().PostAsJsonAsync("/pedidos", Pedido(("FER-00001", 2), ("FER-00010", 5)), T);
         var b = await Cliente().GetFromJsonAsync<JsonElement>("/balance", T);
         Assert.True(b.GetProperty("cuadra").GetBoolean());
+    }
+
+    async Task<long> Comprar(HttpClient c, string tienda, params (string, int)[] items)
+    {
+        var r = await c.PostAsJsonAsync("/pedidos", new { items = items.Select(i => new { sku = i.Item1, cantidad = i.Item2 }), tienda }, T);
+        Assert.Equal(HttpStatusCode.Created, r.StatusCode);
+        return (await r.Content.ReadFromJsonAsync<JsonElement>(T)).GetProperty("id").GetInt64();
+    }
+
+    async Task<int> Stock(HttpClient c, string tienda, string sku) =>
+        (await c.GetFromJsonAsync<JsonElement>($"/stock?tienda={tienda}&sku={sku}", T)).GetProperty("disponible").GetInt32();
+
+    [Fact]
+    public async Task Devolver_repone_stock_y_el_libro_sigue_cuadrando()
+    {
+        var c = Cliente();
+        var antes = await Stock(c, "LIM02", "FER-00002");
+        var id = await Comprar(c, "LIM02", ("FER-00002", 2));
+        Assert.Equal(antes - 2, await Stock(c, "LIM02", "FER-00002"));
+        var nota = await c.PostAsJsonAsync($"/pedidos/{id}/notas-credito", new { items = new[] { new { sku = "FER-00002", cantidad = 1 } } }, T);
+        Assert.Equal(HttpStatusCode.Created, nota.StatusCode);
+        Assert.Equal(antes - 1, await Stock(c, "LIM02", "FER-00002"));
+        var demas = await c.PostAsJsonAsync($"/pedidos/{id}/notas-credito", new { items = new[] { new { sku = "FER-00002", cantidad = 2 } } }, T);
+        Assert.Equal(HttpStatusCode.BadRequest, demas.StatusCode);
+        Assert.True((await c.GetFromJsonAsync<JsonElement>("/balance", T)).GetProperty("cuadra").GetBoolean());
+    }
+
+    [Fact]
+    public async Task Sin_stock_no_se_vende_ni_se_toca_nada()
+    {
+        var c = Cliente();
+        var disponible = await Stock(c, "ARE01", "FER-00003");
+        var r = await c.PostAsJsonAsync("/pedidos", new { items = new[] { new { sku = "FER-00003", cantidad = disponible + 1 } }, tienda = "ARE01" }, T);
+        Assert.Equal(HttpStatusCode.Conflict, r.StatusCode);
+        Assert.Equal(disponible, await Stock(c, "ARE01", "FER-00003"));
+    }
+
+    [Fact]
+    public async Task La_boleta_electronica_cuadra_con_el_pedido()
+    {
+        var c = Cliente();
+        var id = await Comprar(c, "LIM01", ("FER-00001", 3), ("FER-00010", 1), ("FER-00020", 2));
+        var xml = XDocument.Parse(await c.GetStringAsync($"/pedidos/{id}/comprobante", T));
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        decimal Valor(XElement e) => decimal.Parse(e.Value, System.Globalization.CultureInfo.InvariantCulture);
+        var total = xml.Root!.Descendants(cbc + "PayableAmount").Single();
+        var valorVenta = xml.Root.Element(XName.Get("LegalMonetaryTotal", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"))!
+            .Element(cbc + "LineExtensionAmount")!;
+        var lineas = xml.Root.Elements(XName.Get("InvoiceLine", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).ToList();
+        Assert.Equal("03", xml.Root.Element(cbc + "InvoiceTypeCode")!.Value);   // boleta
+        Assert.Equal($"B001-{id}", xml.Root.Element(cbc + "ID")!.Value);
+        Assert.Equal(3, lineas.Count);
+        Assert.Equal(Valor(valorVenta), lineas.Sum(l => Valor(l.Element(cbc + "LineExtensionAmount")!)));   // las lineas suman el valor de venta exacto
+        Assert.Equal(Valor(total), Valor(valorVenta) + Valor(xml.Root.Elements().First(e => e.Name.LocalName == "TaxTotal").Element(cbc + "TaxAmount")!));
     }
 
     [Fact]

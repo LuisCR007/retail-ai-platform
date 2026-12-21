@@ -21,16 +21,47 @@ public static class Contabilidad
             if (!catalogo.TryGetValue(i.Sku, out var p)) throw new ArgumentException($"El producto {i.Sku} no existe.");
             return new Linea(p.Sku, p.Nombre, i.Cantidad, p.Precio, p.Precio * i.Cantidad);
         }).ToList();
+        return ConAsiento(lineas, tasaIgv, venta: true);
+    }
+
+    /// <summary>Nota de credito por devolucion: al precio de la venta original, sin devolver mas de lo vendido
+    /// (descontando devoluciones previas). Su asiento es el extorno exacto del de la venta.</summary>
+    public static Calculo NotaCredito(IReadOnlyList<Item> devoluciones, IReadOnlyList<Linea> vendidas,
+                                      IReadOnlyDictionary<string, int> yaDevuelto, decimal tasaIgv)
+    {
+        if (devoluciones.Count is 0 or > 50) throw new ArgumentException("La nota debe tener entre 1 y 50 productos.");
+        var vendido = vendidas.GroupBy(l => l.Sku).ToDictionary(g => g.Key, g => (Cantidad: g.Sum(l => l.Cantidad), Linea: g.First()));
+        var lineas = devoluciones.GroupBy(d => d.Sku).Select(g =>
+        {
+            var cantidad = g.Sum(d => d.Cantidad);
+            if (g.Any(d => d.Cantidad < 1)) throw new ArgumentException($"Cantidad invalida para {g.Key}.");
+            if (!vendido.TryGetValue(g.Key, out var v)) throw new ArgumentException($"El producto {g.Key} no esta en el pedido.");
+            var disponible = v.Cantidad - yaDevuelto.GetValueOrDefault(g.Key);
+            if (cantidad > disponible) throw new ArgumentException($"Solo quedan {disponible} unidades de {g.Key} por devolver.");
+            return new Linea(g.Key, v.Linea.Nombre, cantidad, v.Linea.PrecioUnitario, v.Linea.PrecioUnitario * cantidad);
+        }).ToList();
+        return ConAsiento(lineas, tasaIgv, venta: false);
+    }
+
+    static Calculo ConAsiento(List<Linea> lineas, decimal tasaIgv, bool venta)
+    {
         var total = lineas.Sum(l => l.Importe);
         // El precio al publico ya incluye IGV: se separa del total una sola vez para no acumular redondeos por linea.
         var valorVenta = Math.Round(total / (1 + tasaIgv), 2, MidpointRounding.AwayFromZero);
         var igv = total - valorVenta;
-        var asiento = new List<LineaAsiento>
-        {
-            new(CuentasPorCobrar, "Facturas por cobrar", total, 0),
-            new(IgvPorPagar, "IGV por pagar", 0, igv),
-            new(Ventas, "Venta de mercaderias", 0, valorVenta),
-        };
+        var asiento = venta
+            ? new List<LineaAsiento>
+            {
+                new(CuentasPorCobrar, "Facturas por cobrar", total, 0),
+                new(IgvPorPagar, "IGV por pagar", 0, igv),
+                new(Ventas, "Venta de mercaderias", 0, valorVenta),
+            }
+            : new List<LineaAsiento>
+            {
+                new(Ventas, "Devolucion de mercaderias", valorVenta, 0),
+                new(IgvPorPagar, "IGV de la devolucion", igv, 0),
+                new(CuentasPorCobrar, "Nota de credito al cliente", 0, total),
+            };
         if (asiento.Sum(a => a.Debe) != asiento.Sum(a => a.Haber)) throw new InvalidOperationException("Asiento descuadrado.");
         return new Calculo(lineas, valorVenta, igv, total, asiento);
     }
