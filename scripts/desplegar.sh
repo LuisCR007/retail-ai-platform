@@ -15,7 +15,7 @@ probar() {   # todo pasa por la tienda (nginx), como un cliente: buscar con erro
   for a in "${apps[@]}"; do [ "$(version_de "$a")" = "$1" ] || return 1; done
   local u="http://127.0.0.1:$puerto/api"
   curl -fs "$u/buscar?q=talador%20percutor&n=3" -o b.json || return 1
-  jq -c '{corregida, primero: .resultados[0].nombre}' b.json
+  jq -c '{corregida, primero: .resultados[0].nombre, ms: (.ms * 100 | round / 100)}' b.json
   jq -e '.corregida == "taladro percutor" and (.resultados[0].nombre | startswith("Taladro percutor"))' b.json >/dev/null || return 1
   # 1 x S/ 117.90 con IGV incluido: valor de venta 99.92 + IGV 17.98, asiento cuadrado. Cotizar no ensucia el libro.
   curl -fs -H 'Content-Type: application/json' -d '{"items":[{"sku":"FER-00001","cantidad":1}]}' "$u/cotizaciones" -o c.json || return 1
