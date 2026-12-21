@@ -1,0 +1,90 @@
+# Cascada dev -> test -> prod de la tienda (Rust, .NET, Angular) sobre PostgreSQL en Kubernetes (kind),
+# con rollback automatico en cada ambiente, tambien en test.
+name: cascada
+on:
+  push: {branches: [main]}
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      simular_fallo_en: {description: "Ambiente donde pedidos candidata aplica un IGV equivocado", type: choice, options: [ninguno, dev, test, prod], default: ninguno}
+permissions: {contents: read}
+concurrency: {group: "cascada-${{ github.ref }}", cancel-in-progress: false}
+jobs:
+  buscador-rust:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: buscador}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install 1.100.1 --profile minimal -c clippy,rustfmt && rustup default 1.100.1
+      - run: cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked
+      - name: Dependencias con vulnerabilidades conocidas (RustSec)
+        run: cargo install cargo-audit --locked --version 0.23.0 && cargo audit
+  pedidos-dotnet:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:10.0.404
+    services:
+      postgres:
+        image: postgres:17.12-alpine
+        env: {POSTGRES_PASSWORD: solo-ci}
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 20
+    env:
+      PRUEBAS_BD: "Host=postgres;Username=postgres;Password=solo-ci;Database=postgres"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Reglas contables y API contra PostgreSQL real
+        run: dotnet test --project pedidos.tests
+      - name: Paquetes NuGet sin vulnerabilidades conocidas
+        run: |
+          dotnet list pedidos package --vulnerable --include-transitive | tee vuln.txt
+          ! grep -q "has the following vulnerable packages" vuln.txt
+  web-angular:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: web}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: "24", cache: npm, cache-dependency-path: web/package-lock.json}
+      - run: npm ci --no-fund && npm audit --audit-level=high && npx ng build
+  cascada:
+    needs: [buscador-rust, pedidos-dotnet, web-angular]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ github.sha }}
+      FALLO: ${{ inputs.simular_fallo_en || 'ninguno' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Imagenes
+        run: for s in buscador pedidos web; do docker build -q -t tienda-$s:ci -f $s/Dockerfile .; done
+      - name: Sin CVE criticas (Trivy) - buscador
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with: {image-ref: "tienda-buscador:ci", severity: CRITICAL, exit-code: "1", ignore-unfixed: true}
+      - name: Sin CVE criticas (Trivy) - pedidos
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with: {image-ref: "tienda-pedidos:ci", severity: CRITICAL, exit-code: "1", ignore-unfixed: true}
+      - name: Sin CVE criticas (Trivy) - web
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with: {image-ref: "tienda-web:ci", severity: CRITICAL, exit-code: "1", ignore-unfixed: true}
+      - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with: {cluster_name: tienda}
+      - name: PostgreSQL
+        run: |
+          for s in buscador pedidos web; do kind load docker-image tienda-$s:ci --name tienda; done
+          kubectl create namespace infra
+          kubectl -n infra create secret generic postgres --from-literal=password="$(openssl rand -hex 16)"
+          kubectl -n infra apply -f k8s/postgres.yaml
+          kubectl -n infra rollout status deploy/postgres --timeout=180s
+      - name: dev
+        run: bash scripts/desplegar.sh dev "$VERSION" "$([ "$FALLO" = dev ] && echo true || echo false)"
+      - name: test
+        run: bash scripts/desplegar.sh test "$VERSION" "$([ "$FALLO" = test ] && echo true || echo false)"
+      - name: prod
+        run: bash scripts/desplegar.sh prod "$VERSION" "$([ "$FALLO" = prod ] && echo true || echo false)"
+      - name: Estado final por ambiente
+        if: always()
+        run: |
+          for ns in dev test prod; do echo "$ns -> $(kubectl -n $ns get deploy/web -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="APP_VERSION")].value}' 2>/dev/null)"; done | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Diagnostico si algo fallo
+        if: failure()
+        run: kubectl get pods -A; for ns in dev test prod; do for a in buscador pedidos web; do kubectl -n $ns logs deploy/$a --tail=15 2>/dev/null || true; done; done

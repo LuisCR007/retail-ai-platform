@@ -1,0 +1,74 @@
+# Los tres servicios de un ambiente. La conexion a la base llega desde un Secret, nunca desde el manifiesto.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: buscador}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: buscador}}
+  template:
+    metadata: {labels: {app: buscador}}
+    spec:
+      containers:
+        - name: buscador
+          image: tienda-buscador:ci
+          imagePullPolicy: Never
+          resources: {requests: {cpu: 50m, memory: 32Mi}, limits: {memory: 128Mi}}
+          readinessProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 3}
+          securityContext: {runAsNonRoot: true, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: buscador}
+spec:
+  selector: {app: buscador}
+  ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pedidos}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: pedidos}}
+  template:
+    metadata: {labels: {app: pedidos}}
+    spec:
+      containers:
+        - name: pedidos
+          image: tienda-pedidos:ci
+          imagePullPolicy: Never
+          env:
+            - {name: BD, valueFrom: {secretKeyRef: {name: pedidos-bd, key: conexion}}}
+          resources: {requests: {cpu: 50m, memory: 96Mi}, limits: {memory: 256Mi}}
+          readinessProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 3}
+          securityContext: {runAsNonRoot: true, allowPrivilegeEscalation: false}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: pedidos}
+spec:
+  selector: {app: pedidos}
+  ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: web}}
+  template:
+    metadata: {labels: {app: web}}
+    spec:
+      containers:
+        - name: web
+          image: tienda-web:ci
+          imagePullPolicy: Never
+          resources: {requests: {cpu: 20m, memory: 16Mi}, limits: {memory: 64Mi}}
+          readinessProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 3}
+          securityContext: {runAsNonRoot: true, allowPrivilegeEscalation: false}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web}
+spec:
+  selector: {app: web}
+  ports: [{port: 80, targetPort: 8080}]

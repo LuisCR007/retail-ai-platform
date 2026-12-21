@@ -1,0 +1,25 @@
+# PostgreSQL compartido por los 3 ambientes, una base por ambiente (pedidos_dev, pedidos_test, pedidos_prod).
+# shortcut: emptyDir en el cluster efimero de CI; en la nube se usa PostgreSQL administrado con backups.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: postgres}
+spec:
+  selector: {matchLabels: {app: postgres}}
+  template:
+    metadata: {labels: {app: postgres}}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17.12-alpine
+          env:
+            - {name: POSTGRES_PASSWORD, valueFrom: {secretKeyRef: {name: postgres, key: password}}}
+          readinessProbe: {exec: {command: [pg_isready, -U, postgres]}, periodSeconds: 3}
+          volumeMounts: [{name: datos, mountPath: /var/lib/postgresql/data}]
+      volumes: [{name: datos, emptyDir: {}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: postgres}
+spec:
+  selector: {app: postgres}
+  ports: [{port: 5432}]

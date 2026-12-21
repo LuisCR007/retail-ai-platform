@@ -1,0 +1,2178 @@
+[
+{
+"sku": "FER-00001",
+"nombre": "Taladro percutor 550 W Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro percutor Pucará para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 117.9
+},
+{
+"sku": "FER-00002",
+"nombre": "Taladro percutor 550 W Huari",
+"marca": "Huari",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro percutor Huari para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 116.9
+},
+{
+"sku": "FER-00003",
+"nombre": "Taladro percutor 550 W Kondor",
+"marca": "Kondor",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro percutor Kondor para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 124.9
+},
+{
+"sku": "FER-00004",
+"nombre": "Taladro percutor 550 W Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro percutor Andes Pro para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 136.9
+},
+{
+"sku": "FER-00005",
+"nombre": "Taladro percutor 650 W Kondor",
+"marca": "Kondor",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro percutor Kondor para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 150.9
+},
+{
+"sku": "FER-00006",
+"nombre": "Taladro percutor 650 W Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro percutor Pucará para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 155.9
+},
+{
+"sku": "FER-00007",
+"nombre": "Taladro percutor 650 W Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro percutor Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 190.9
+},
+{
+"sku": "FER-00008",
+"nombre": "Taladro percutor 650 W Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro percutor Vilca para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 212.9
+},
+{
+"sku": "FER-00009",
+"nombre": "Taladro percutor 750 W Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro percutor Andes Pro para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 184.9
+},
+{
+"sku": "FER-00010",
+"nombre": "Taladro percutor 750 W Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro percutor Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 205.9
+},
+{
+"sku": "FER-00011",
+"nombre": "Taladro percutor 750 W Huari",
+"marca": "Huari",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro percutor Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 226.9
+},
+{
+"sku": "FER-00012",
+"nombre": "Taladro percutor 750 W Kondor",
+"marca": "Kondor",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro percutor Kondor para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 207.9
+},
+{
+"sku": "FER-00013",
+"nombre": "Taladro percutor 850 W Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro percutor Titan Sur para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 279.9
+},
+{
+"sku": "FER-00014",
+"nombre": "Taladro percutor 850 W Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro percutor Pucará para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 224.9
+},
+{
+"sku": "FER-00015",
+"nombre": "Taladro percutor 850 W Kondor",
+"marca": "Kondor",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro percutor Kondor para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 220.9
+},
+{
+"sku": "FER-00016",
+"nombre": "Taladro percutor 850 W Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro percutor Vilca para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 277.9
+},
+{
+"sku": "FER-00017",
+"nombre": "Taladro inalámbrico 12 V Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro inalámbrico Andes Pro para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 245.9
+},
+{
+"sku": "FER-00018",
+"nombre": "Taladro inalámbrico 12 V Huari",
+"marca": "Huari",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro inalámbrico Huari para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 195.9
+},
+{
+"sku": "FER-00019",
+"nombre": "Taladro inalámbrico 12 V Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro inalámbrico Vilca para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 227.9
+},
+{
+"sku": "FER-00020",
+"nombre": "Taladro inalámbrico 12 V Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro inalámbrico Pucará para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 177.9
+},
+{
+"sku": "FER-00021",
+"nombre": "Taladro inalámbrico 18 V Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro inalámbrico Vilca para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 269.9
+},
+{
+"sku": "FER-00022",
+"nombre": "Taladro inalámbrico 18 V Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro inalámbrico Andes Pro para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 324.9
+},
+{
+"sku": "FER-00023",
+"nombre": "Taladro inalámbrico 18 V Huari",
+"marca": "Huari",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro inalámbrico Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 275.9
+},
+{
+"sku": "FER-00024",
+"nombre": "Taladro inalámbrico 18 V Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro inalámbrico Pucará para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 301.9
+},
+{
+"sku": "FER-00025",
+"nombre": "Taladro inalámbrico 20 V Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro inalámbrico Pucará para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 283.9
+},
+{
+"sku": "FER-00026",
+"nombre": "Taladro inalámbrico 20 V Huari",
+"marca": "Huari",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro inalámbrico Huari para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 347.9
+},
+{
+"sku": "FER-00027",
+"nombre": "Taladro inalámbrico 20 V Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro inalámbrico Andes Pro para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 317.9
+},
+{
+"sku": "FER-00028",
+"nombre": "Taladro inalámbrico 20 V Kondor",
+"marca": "Kondor",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Taladro inalámbrico Kondor para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 349.9
+},
+{
+"sku": "FER-00029",
+"nombre": "Amoladora angular 720 W Huari",
+"marca": "Huari",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Amoladora angular Huari para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 264.9
+},
+{
+"sku": "FER-00030",
+"nombre": "Amoladora angular 720 W Kondor",
+"marca": "Kondor",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Amoladora angular Kondor para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 204.9
+},
+{
+"sku": "FER-00031",
+"nombre": "Amoladora angular 720 W Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Amoladora angular Andes Pro para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 227.9
+},
+{
+"sku": "FER-00032",
+"nombre": "Amoladora angular 720 W Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Amoladora angular Pucará para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 291.9
+},
+{
+"sku": "FER-00033",
+"nombre": "Amoladora angular 900 W Huari",
+"marca": "Huari",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Amoladora angular Huari para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 261.9
+},
+{
+"sku": "FER-00034",
+"nombre": "Amoladora angular 900 W Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Amoladora angular Vilca para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 301.9
+},
+{
+"sku": "FER-00035",
+"nombre": "Amoladora angular 900 W Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Amoladora angular Titan Sur para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 272.9
+},
+{
+"sku": "FER-00036",
+"nombre": "Amoladora angular 900 W Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Amoladora angular Andes Pro para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 285.9
+},
+{
+"sku": "FER-00037",
+"nombre": "Amoladora angular 2000 W Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Amoladora angular Vilca para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 455.9
+},
+{
+"sku": "FER-00038",
+"nombre": "Amoladora angular 2000 W Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Amoladora angular Pucará para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 330.9
+},
+{
+"sku": "FER-00039",
+"nombre": "Amoladora angular 2000 W Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Amoladora angular Andes Pro para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 378.9
+},
+{
+"sku": "FER-00040",
+"nombre": "Amoladora angular 2000 W Huari",
+"marca": "Huari",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Amoladora angular Huari para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 450.9
+},
+{
+"sku": "FER-00041",
+"nombre": "Sierra circular 1200 W Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Sierra circular Andes Pro para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 395.9
+},
+{
+"sku": "FER-00042",
+"nombre": "Sierra circular 1200 W Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Sierra circular Vilca para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 299.9
+},
+{
+"sku": "FER-00043",
+"nombre": "Sierra circular 1200 W Huari",
+"marca": "Huari",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Sierra circular Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 299.9
+},
+{
+"sku": "FER-00044",
+"nombre": "Sierra circular 1200 W Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Sierra circular Pucará para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 309.9
+},
+{
+"sku": "FER-00045",
+"nombre": "Sierra circular 1400 W Huari",
+"marca": "Huari",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Sierra circular Huari para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 363.9
+},
+{
+"sku": "FER-00046",
+"nombre": "Sierra circular 1400 W Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Sierra circular Andes Pro para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 454.9
+},
+{
+"sku": "FER-00047",
+"nombre": "Sierra circular 1400 W Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Sierra circular Pucará para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 459.9
+},
+{
+"sku": "FER-00048",
+"nombre": "Sierra circular 1400 W Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Sierra circular Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 481.9
+},
+{
+"sku": "FER-00049",
+"nombre": "Lijadora orbital 240 W Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Lijadora orbital Andes Pro para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 210.9
+},
+{
+"sku": "FER-00050",
+"nombre": "Lijadora orbital 240 W Kondor",
+"marca": "Kondor",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Lijadora orbital Kondor para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 210.9
+},
+{
+"sku": "FER-00051",
+"nombre": "Lijadora orbital 240 W Huari",
+"marca": "Huari",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Lijadora orbital Huari para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 230.9
+},
+{
+"sku": "FER-00052",
+"nombre": "Lijadora orbital 240 W Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Lijadora orbital Vilca para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 193.9
+},
+{
+"sku": "FER-00053",
+"nombre": "Lijadora orbital 300 W Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Lijadora orbital Pucará para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 295.9
+},
+{
+"sku": "FER-00054",
+"nombre": "Lijadora orbital 300 W Huari",
+"marca": "Huari",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Lijadora orbital Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 230.9
+},
+{
+"sku": "FER-00055",
+"nombre": "Lijadora orbital 300 W Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Lijadora orbital Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 288.9
+},
+{
+"sku": "FER-00056",
+"nombre": "Lijadora orbital 300 W Kondor",
+"marca": "Kondor",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Lijadora orbital Kondor para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 297.9
+},
+{
+"sku": "FER-00057",
+"nombre": "Rotomartillo 800 W Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Rotomartillo Pucará para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 31.9
+},
+{
+"sku": "FER-00058",
+"nombre": "Rotomartillo 800 W Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Rotomartillo Andes Pro para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 35.9
+},
+{
+"sku": "FER-00059",
+"nombre": "Rotomartillo 800 W Huari",
+"marca": "Huari",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Rotomartillo Huari para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 29.9
+},
+{
+"sku": "FER-00060",
+"nombre": "Rotomartillo 800 W Kondor",
+"marca": "Kondor",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Rotomartillo Kondor para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 40.9
+},
+{
+"sku": "FER-00061",
+"nombre": "Rotomartillo 1050 W Huari",
+"marca": "Huari",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Rotomartillo Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 38.9
+},
+{
+"sku": "FER-00062",
+"nombre": "Rotomartillo 1050 W Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Rotomartillo Titan Sur para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 42.9
+},
+{
+"sku": "FER-00063",
+"nombre": "Rotomartillo 1050 W Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Rotomartillo Andes Pro para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 44.9
+},
+{
+"sku": "FER-00064",
+"nombre": "Rotomartillo 1050 W Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas eléctricas",
+"descripcion": "Rotomartillo Pucará para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 38.9
+},
+{
+"sku": "FER-00065",
+"nombre": "Martillo de carpintero 16 oz Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas manuales",
+"descripcion": "Martillo de carpintero Andes Pro para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 17.9
+},
+{
+"sku": "FER-00066",
+"nombre": "Martillo de carpintero 16 oz Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas manuales",
+"descripcion": "Martillo de carpintero Vilca para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 13.9
+},
+{
+"sku": "FER-00067",
+"nombre": "Martillo de carpintero 16 oz Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas manuales",
+"descripcion": "Martillo de carpintero Pucará para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 16.9
+},
+{
+"sku": "FER-00068",
+"nombre": "Martillo de carpintero 16 oz Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Herramientas manuales",
+"descripcion": "Martillo de carpintero Titan Sur para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 16.9
+},
+{
+"sku": "FER-00069",
+"nombre": "Martillo de carpintero 20 oz Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas manuales",
+"descripcion": "Martillo de carpintero Andes Pro para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 19.9
+},
+{
+"sku": "FER-00070",
+"nombre": "Martillo de carpintero 20 oz Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas manuales",
+"descripcion": "Martillo de carpintero Vilca para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 18.9
+},
+{
+"sku": "FER-00071",
+"nombre": "Martillo de carpintero 20 oz Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas manuales",
+"descripcion": "Martillo de carpintero Pucará para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 20.9
+},
+{
+"sku": "FER-00072",
+"nombre": "Martillo de carpintero 20 oz Huari",
+"marca": "Huari",
+"categoria": "Herramientas manuales",
+"descripcion": "Martillo de carpintero Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 21.9
+},
+{
+"sku": "FER-00073",
+"nombre": "Destornillador plano 3 mm Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Herramientas manuales",
+"descripcion": "Destornillador plano Titan Sur para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 325.9
+},
+{
+"sku": "FER-00074",
+"nombre": "Destornillador plano 3 mm Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas manuales",
+"descripcion": "Destornillador plano Pucará para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 408.9
+},
+{
+"sku": "FER-00075",
+"nombre": "Destornillador plano 3 mm Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas manuales",
+"descripcion": "Destornillador plano Andes Pro para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 341.9
+},
+{
+"sku": "FER-00076",
+"nombre": "Destornillador plano 3 mm Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas manuales",
+"descripcion": "Destornillador plano Vilca para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 369.9
+},
+{
+"sku": "FER-00077",
+"nombre": "Destornillador plano 5 mm Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas manuales",
+"descripcion": "Destornillador plano Vilca para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 400.9
+},
+{
+"sku": "FER-00078",
+"nombre": "Destornillador plano 5 mm Huari",
+"marca": "Huari",
+"categoria": "Herramientas manuales",
+"descripcion": "Destornillador plano Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 442.9
+},
+{
+"sku": "FER-00079",
+"nombre": "Destornillador plano 5 mm Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Herramientas manuales",
+"descripcion": "Destornillador plano Titan Sur para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 397.9
+},
+{
+"sku": "FER-00080",
+"nombre": "Destornillador plano 5 mm Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas manuales",
+"descripcion": "Destornillador plano Pucará para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 530.9
+},
+{
+"sku": "FER-00081",
+"nombre": "Destornillador plano 6 mm Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas manuales",
+"descripcion": "Destornillador plano Andes Pro para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 614.9
+},
+{
+"sku": "FER-00082",
+"nombre": "Destornillador plano 6 mm Kondor",
+"marca": "Kondor",
+"categoria": "Herramientas manuales",
+"descripcion": "Destornillador plano Kondor para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 621.9
+},
+{
+"sku": "FER-00083",
+"nombre": "Destornillador plano 6 mm Huari",
+"marca": "Huari",
+"categoria": "Herramientas manuales",
+"descripcion": "Destornillador plano Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 637.9
+},
+{
+"sku": "FER-00084",
+"nombre": "Destornillador plano 6 mm Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas manuales",
+"descripcion": "Destornillador plano Vilca para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 603.9
+},
+{
+"sku": "FER-00085",
+"nombre": "Alicate universal 7 pulg Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas manuales",
+"descripcion": "Alicate universal Pucará para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 195.9
+},
+{
+"sku": "FER-00086",
+"nombre": "Alicate universal 7 pulg Huari",
+"marca": "Huari",
+"categoria": "Herramientas manuales",
+"descripcion": "Alicate universal Huari para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 222.9
+},
+{
+"sku": "FER-00087",
+"nombre": "Alicate universal 7 pulg Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas manuales",
+"descripcion": "Alicate universal Vilca para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 220.9
+},
+{
+"sku": "FER-00088",
+"nombre": "Alicate universal 7 pulg Kondor",
+"marca": "Kondor",
+"categoria": "Herramientas manuales",
+"descripcion": "Alicate universal Kondor para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 241.9
+},
+{
+"sku": "FER-00089",
+"nombre": "Alicate universal 8 pulg Kondor",
+"marca": "Kondor",
+"categoria": "Herramientas manuales",
+"descripcion": "Alicate universal Kondor para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 275.9
+},
+{
+"sku": "FER-00090",
+"nombre": "Alicate universal 8 pulg Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas manuales",
+"descripcion": "Alicate universal Pucará para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 312.9
+},
+{
+"sku": "FER-00091",
+"nombre": "Alicate universal 8 pulg Huari",
+"marca": "Huari",
+"categoria": "Herramientas manuales",
+"descripcion": "Alicate universal Huari para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 308.9
+},
+{
+"sku": "FER-00092",
+"nombre": "Alicate universal 8 pulg Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas manuales",
+"descripcion": "Alicate universal Vilca para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 269.9
+},
+{
+"sku": "FER-00093",
+"nombre": "Llave francesa 8 pulg Kondor",
+"marca": "Kondor",
+"categoria": "Herramientas manuales",
+"descripcion": "Llave francesa Kondor para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 66.9
+},
+{
+"sku": "FER-00094",
+"nombre": "Llave francesa 8 pulg Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Herramientas manuales",
+"descripcion": "Llave francesa Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 48.9
+},
+{
+"sku": "FER-00095",
+"nombre": "Llave francesa 8 pulg Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas manuales",
+"descripcion": "Llave francesa Pucará para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 54.9
+},
+{
+"sku": "FER-00096",
+"nombre": "Llave francesa 8 pulg Huari",
+"marca": "Huari",
+"categoria": "Herramientas manuales",
+"descripcion": "Llave francesa Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 65.9
+},
+{
+"sku": "FER-00097",
+"nombre": "Llave francesa 10 pulg Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas manuales",
+"descripcion": "Llave francesa Vilca para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 89.9
+},
+{
+"sku": "FER-00098",
+"nombre": "Llave francesa 10 pulg Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Herramientas manuales",
+"descripcion": "Llave francesa Titan Sur para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 89.9
+},
+{
+"sku": "FER-00099",
+"nombre": "Llave francesa 10 pulg Huari",
+"marca": "Huari",
+"categoria": "Herramientas manuales",
+"descripcion": "Llave francesa Huari para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 79.9
+},
+{
+"sku": "FER-00100",
+"nombre": "Llave francesa 10 pulg Kondor",
+"marca": "Kondor",
+"categoria": "Herramientas manuales",
+"descripcion": "Llave francesa Kondor para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 75.9
+},
+{
+"sku": "FER-00101",
+"nombre": "Llave francesa 12 pulg Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas manuales",
+"descripcion": "Llave francesa Andes Pro para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 77.9
+},
+{
+"sku": "FER-00102",
+"nombre": "Llave francesa 12 pulg Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas manuales",
+"descripcion": "Llave francesa Pucará para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 105.9
+},
+{
+"sku": "FER-00103",
+"nombre": "Llave francesa 12 pulg Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Herramientas manuales",
+"descripcion": "Llave francesa Titan Sur para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 77.9
+},
+{
+"sku": "FER-00104",
+"nombre": "Llave francesa 12 pulg Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas manuales",
+"descripcion": "Llave francesa Vilca para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 83.9
+},
+{
+"sku": "FER-00105",
+"nombre": "Serrucho 18 pulg Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Herramientas manuales",
+"descripcion": "Serrucho Titan Sur para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 203.9
+},
+{
+"sku": "FER-00106",
+"nombre": "Serrucho 18 pulg Kondor",
+"marca": "Kondor",
+"categoria": "Herramientas manuales",
+"descripcion": "Serrucho Kondor para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 200.9
+},
+{
+"sku": "FER-00107",
+"nombre": "Serrucho 18 pulg Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas manuales",
+"descripcion": "Serrucho Andes Pro para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 231.9
+},
+{
+"sku": "FER-00108",
+"nombre": "Serrucho 18 pulg Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas manuales",
+"descripcion": "Serrucho Pucará para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 182.9
+},
+{
+"sku": "FER-00109",
+"nombre": "Serrucho 22 pulg Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas manuales",
+"descripcion": "Serrucho Vilca para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 268.9
+},
+{
+"sku": "FER-00110",
+"nombre": "Serrucho 22 pulg Kondor",
+"marca": "Kondor",
+"categoria": "Herramientas manuales",
+"descripcion": "Serrucho Kondor para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 256.9
+},
+{
+"sku": "FER-00111",
+"nombre": "Serrucho 22 pulg Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas manuales",
+"descripcion": "Serrucho Andes Pro para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 309.9
+},
+{
+"sku": "FER-00112",
+"nombre": "Serrucho 22 pulg Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Herramientas manuales",
+"descripcion": "Serrucho Titan Sur para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 263.9
+},
+{
+"sku": "FER-00113",
+"nombre": "Wincha 3 m Huari",
+"marca": "Huari",
+"categoria": "Herramientas manuales",
+"descripcion": "Wincha Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 314.9
+},
+{
+"sku": "FER-00114",
+"nombre": "Wincha 3 m Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Herramientas manuales",
+"descripcion": "Wincha Andes Pro para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 339.9
+},
+{
+"sku": "FER-00115",
+"nombre": "Wincha 3 m Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Herramientas manuales",
+"descripcion": "Wincha Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 330.9
+},
+{
+"sku": "FER-00116",
+"nombre": "Wincha 3 m Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas manuales",
+"descripcion": "Wincha Vilca para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 283.9
+},
+{
+"sku": "FER-00117",
+"nombre": "Wincha 5 m Huari",
+"marca": "Huari",
+"categoria": "Herramientas manuales",
+"descripcion": "Wincha Huari para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 342.9
+},
+{
+"sku": "FER-00118",
+"nombre": "Wincha 5 m Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Herramientas manuales",
+"descripcion": "Wincha Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 338.9
+},
+{
+"sku": "FER-00119",
+"nombre": "Wincha 5 m Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas manuales",
+"descripcion": "Wincha Vilca para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 421.9
+},
+{
+"sku": "FER-00120",
+"nombre": "Wincha 5 m Kondor",
+"marca": "Kondor",
+"categoria": "Herramientas manuales",
+"descripcion": "Wincha Kondor para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 444.9
+},
+{
+"sku": "FER-00121",
+"nombre": "Wincha 8 m Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Herramientas manuales",
+"descripcion": "Wincha Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 551.9
+},
+{
+"sku": "FER-00122",
+"nombre": "Wincha 8 m Vilca",
+"marca": "Vilca",
+"categoria": "Herramientas manuales",
+"descripcion": "Wincha Vilca para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 512.9
+},
+{
+"sku": "FER-00123",
+"nombre": "Wincha 8 m Pucará",
+"marca": "Pucará",
+"categoria": "Herramientas manuales",
+"descripcion": "Wincha Pucará para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 449.9
+},
+{
+"sku": "FER-00124",
+"nombre": "Wincha 8 m Huari",
+"marca": "Huari",
+"categoria": "Herramientas manuales",
+"descripcion": "Wincha Huari para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 407.9
+},
+{
+"sku": "FER-00125",
+"nombre": "Pintura látex 1 gal azul Pucará",
+"marca": "Pucará",
+"categoria": "Pinturas",
+"descripcion": "Pintura látex Pucará para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 273.9
+},
+{
+"sku": "FER-00126",
+"nombre": "Pintura látex 1 gal rojo Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Pinturas",
+"descripcion": "Pintura látex Titan Sur para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 238.9
+},
+{
+"sku": "FER-00127",
+"nombre": "Pintura látex 1 gal rojo Huari",
+"marca": "Huari",
+"categoria": "Pinturas",
+"descripcion": "Pintura látex Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 264.9
+},
+{
+"sku": "FER-00128",
+"nombre": "Pintura látex 1 gal azul Vilca",
+"marca": "Vilca",
+"categoria": "Pinturas",
+"descripcion": "Pintura látex Vilca para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 304.9
+},
+{
+"sku": "FER-00129",
+"nombre": "Pintura látex 4 gal blanco Huari",
+"marca": "Huari",
+"categoria": "Pinturas",
+"descripcion": "Pintura látex Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 434.9
+},
+{
+"sku": "FER-00130",
+"nombre": "Pintura látex 4 gal negro Vilca",
+"marca": "Vilca",
+"categoria": "Pinturas",
+"descripcion": "Pintura látex Vilca para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 308.9
+},
+{
+"sku": "FER-00131",
+"nombre": "Pintura látex 4 gal rojo Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Pinturas",
+"descripcion": "Pintura látex Andes Pro para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 423.9
+},
+{
+"sku": "FER-00132",
+"nombre": "Pintura látex 4 gal negro Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Pinturas",
+"descripcion": "Pintura látex Titan Sur para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 402.9
+},
+{
+"sku": "FER-00133",
+"nombre": "Esmalte sintético 0.25 gal gris Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Pinturas",
+"descripcion": "Esmalte sintético Titan Sur para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 354.9
+},
+{
+"sku": "FER-00134",
+"nombre": "Esmalte sintético 0.25 gal verde Vilca",
+"marca": "Vilca",
+"categoria": "Pinturas",
+"descripcion": "Esmalte sintético Vilca para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 291.9
+},
+{
+"sku": "FER-00135",
+"nombre": "Esmalte sintético 0.25 gal blanco Huari",
+"marca": "Huari",
+"categoria": "Pinturas",
+"descripcion": "Esmalte sintético Huari para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 303.9
+},
+{
+"sku": "FER-00136",
+"nombre": "Esmalte sintético 0.25 gal blanco Kondor",
+"marca": "Kondor",
+"categoria": "Pinturas",
+"descripcion": "Esmalte sintético Kondor para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 402.9
+},
+{
+"sku": "FER-00137",
+"nombre": "Esmalte sintético 1 gal gris Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Pinturas",
+"descripcion": "Esmalte sintético Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 374.9
+},
+{
+"sku": "FER-00138",
+"nombre": "Esmalte sintético 1 gal blanco Kondor",
+"marca": "Kondor",
+"categoria": "Pinturas",
+"descripcion": "Esmalte sintético Kondor para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 365.9
+},
+{
+"sku": "FER-00139",
+"nombre": "Esmalte sintético 1 gal gris Vilca",
+"marca": "Vilca",
+"categoria": "Pinturas",
+"descripcion": "Esmalte sintético Vilca para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 521.9
+},
+{
+"sku": "FER-00140",
+"nombre": "Esmalte sintético 1 gal rojo Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Pinturas",
+"descripcion": "Esmalte sintético Andes Pro para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 385.9
+},
+{
+"sku": "FER-00141",
+"nombre": "Imprimante 1 gal blanco Pucará",
+"marca": "Pucará",
+"categoria": "Pinturas",
+"descripcion": "Imprimante Pucará para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 198.9
+},
+{
+"sku": "FER-00142",
+"nombre": "Imprimante 1 gal rojo Kondor",
+"marca": "Kondor",
+"categoria": "Pinturas",
+"descripcion": "Imprimante Kondor para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 207.9
+},
+{
+"sku": "FER-00143",
+"nombre": "Imprimante 1 gal negro Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Pinturas",
+"descripcion": "Imprimante Titan Sur para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 219.9
+},
+{
+"sku": "FER-00144",
+"nombre": "Imprimante 1 gal verde Huari",
+"marca": "Huari",
+"categoria": "Pinturas",
+"descripcion": "Imprimante Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 204.9
+},
+{
+"sku": "FER-00145",
+"nombre": "Imprimante 4 gal blanco Kondor",
+"marca": "Kondor",
+"categoria": "Pinturas",
+"descripcion": "Imprimante Kondor para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 291.9
+},
+{
+"sku": "FER-00146",
+"nombre": "Imprimante 4 gal negro Vilca",
+"marca": "Vilca",
+"categoria": "Pinturas",
+"descripcion": "Imprimante Vilca para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 288.9
+},
+{
+"sku": "FER-00147",
+"nombre": "Imprimante 4 gal azul Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Pinturas",
+"descripcion": "Imprimante Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 308.9
+},
+{
+"sku": "FER-00148",
+"nombre": "Imprimante 4 gal verde Huari",
+"marca": "Huari",
+"categoria": "Pinturas",
+"descripcion": "Imprimante Huari para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 308.9
+},
+{
+"sku": "FER-00149",
+"nombre": "Rodillo 9 pulg negro Huari",
+"marca": "Huari",
+"categoria": "Pinturas",
+"descripcion": "Rodillo Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 217.9
+},
+{
+"sku": "FER-00150",
+"nombre": "Rodillo 9 pulg verde Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Pinturas",
+"descripcion": "Rodillo Andes Pro para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 243.9
+},
+{
+"sku": "FER-00151",
+"nombre": "Rodillo 9 pulg azul Vilca",
+"marca": "Vilca",
+"categoria": "Pinturas",
+"descripcion": "Rodillo Vilca para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 274.9
+},
+{
+"sku": "FER-00152",
+"nombre": "Rodillo 9 pulg negro Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Pinturas",
+"descripcion": "Rodillo Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 193.9
+},
+{
+"sku": "FER-00153",
+"nombre": "Brocha 2 pulg blanco Vilca",
+"marca": "Vilca",
+"categoria": "Pinturas",
+"descripcion": "Brocha Vilca para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 353.9
+},
+{
+"sku": "FER-00154",
+"nombre": "Brocha 2 pulg gris Huari",
+"marca": "Huari",
+"categoria": "Pinturas",
+"descripcion": "Brocha Huari para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 368.9
+},
+{
+"sku": "FER-00155",
+"nombre": "Brocha 2 pulg gris Pucará",
+"marca": "Pucará",
+"categoria": "Pinturas",
+"descripcion": "Brocha Pucará para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 335.9
+},
+{
+"sku": "FER-00156",
+"nombre": "Brocha 2 pulg blanco Kondor",
+"marca": "Kondor",
+"categoria": "Pinturas",
+"descripcion": "Brocha Kondor para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 275.9
+},
+{
+"sku": "FER-00157",
+"nombre": "Brocha 3 pulg rojo Vilca",
+"marca": "Vilca",
+"categoria": "Pinturas",
+"descripcion": "Brocha Vilca para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 479.9
+},
+{
+"sku": "FER-00158",
+"nombre": "Brocha 3 pulg gris Huari",
+"marca": "Huari",
+"categoria": "Pinturas",
+"descripcion": "Brocha Huari para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 366.9
+},
+{
+"sku": "FER-00159",
+"nombre": "Brocha 3 pulg rojo Kondor",
+"marca": "Kondor",
+"categoria": "Pinturas",
+"descripcion": "Brocha Kondor para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 384.9
+},
+{
+"sku": "FER-00160",
+"nombre": "Brocha 3 pulg blanco Pucará",
+"marca": "Pucará",
+"categoria": "Pinturas",
+"descripcion": "Brocha Pucará para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 387.9
+},
+{
+"sku": "FER-00161",
+"nombre": "Brocha 4 pulg gris Huari",
+"marca": "Huari",
+"categoria": "Pinturas",
+"descripcion": "Brocha Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 422.9
+},
+{
+"sku": "FER-00162",
+"nombre": "Brocha 4 pulg blanco Vilca",
+"marca": "Vilca",
+"categoria": "Pinturas",
+"descripcion": "Brocha Vilca para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 480.9
+},
+{
+"sku": "FER-00163",
+"nombre": "Brocha 4 pulg blanco Pucará",
+"marca": "Pucará",
+"categoria": "Pinturas",
+"descripcion": "Brocha Pucará para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 409.9
+},
+{
+"sku": "FER-00164",
+"nombre": "Brocha 4 pulg rojo Kondor",
+"marca": "Kondor",
+"categoria": "Pinturas",
+"descripcion": "Brocha Kondor para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 449.9
+},
+{
+"sku": "FER-00165",
+"nombre": "Tubo PVC 0.5 pulg Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Gasfitería",
+"descripcion": "Tubo PVC Andes Pro para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 293.9
+},
+{
+"sku": "FER-00166",
+"nombre": "Tubo PVC 0.5 pulg Pucará",
+"marca": "Pucará",
+"categoria": "Gasfitería",
+"descripcion": "Tubo PVC Pucará para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 227.9
+},
+{
+"sku": "FER-00167",
+"nombre": "Tubo PVC 0.5 pulg Huari",
+"marca": "Huari",
+"categoria": "Gasfitería",
+"descripcion": "Tubo PVC Huari para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 261.9
+},
+{
+"sku": "FER-00168",
+"nombre": "Tubo PVC 0.5 pulg Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Gasfitería",
+"descripcion": "Tubo PVC Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 278.9
+},
+{
+"sku": "FER-00169",
+"nombre": "Tubo PVC 0.75 pulg Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Gasfitería",
+"descripcion": "Tubo PVC Titan Sur para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 360.9
+},
+{
+"sku": "FER-00170",
+"nombre": "Tubo PVC 0.75 pulg Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Gasfitería",
+"descripcion": "Tubo PVC Andes Pro para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 372.9
+},
+{
+"sku": "FER-00171",
+"nombre": "Tubo PVC 0.75 pulg Huari",
+"marca": "Huari",
+"categoria": "Gasfitería",
+"descripcion": "Tubo PVC Huari para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 330.9
+},
+{
+"sku": "FER-00172",
+"nombre": "Tubo PVC 0.75 pulg Vilca",
+"marca": "Vilca",
+"categoria": "Gasfitería",
+"descripcion": "Tubo PVC Vilca para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 362.9
+},
+{
+"sku": "FER-00173",
+"nombre": "Tubo PVC 1 pulg Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Gasfitería",
+"descripcion": "Tubo PVC Andes Pro para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 341.9
+},
+{
+"sku": "FER-00174",
+"nombre": "Tubo PVC 1 pulg Pucará",
+"marca": "Pucará",
+"categoria": "Gasfitería",
+"descripcion": "Tubo PVC Pucará para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 466.9
+},
+{
+"sku": "FER-00175",
+"nombre": "Tubo PVC 1 pulg Kondor",
+"marca": "Kondor",
+"categoria": "Gasfitería",
+"descripcion": "Tubo PVC Kondor para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 447.9
+},
+{
+"sku": "FER-00176",
+"nombre": "Tubo PVC 1 pulg Huari",
+"marca": "Huari",
+"categoria": "Gasfitería",
+"descripcion": "Tubo PVC Huari para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 329.9
+},
+{
+"sku": "FER-00177",
+"nombre": "Codo PVC 0.5 pulg Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Gasfitería",
+"descripcion": "Codo PVC Andes Pro para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 12.9
+},
+{
+"sku": "FER-00178",
+"nombre": "Codo PVC 0.5 pulg Pucará",
+"marca": "Pucará",
+"categoria": "Gasfitería",
+"descripcion": "Codo PVC Pucará para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 14.9
+},
+{
+"sku": "FER-00179",
+"nombre": "Codo PVC 0.5 pulg Huari",
+"marca": "Huari",
+"categoria": "Gasfitería",
+"descripcion": "Codo PVC Huari para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 15.9
+},
+{
+"sku": "FER-00180",
+"nombre": "Codo PVC 0.5 pulg Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Gasfitería",
+"descripcion": "Codo PVC Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 13.9
+},
+{
+"sku": "FER-00181",
+"nombre": "Codo PVC 0.75 pulg Kondor",
+"marca": "Kondor",
+"categoria": "Gasfitería",
+"descripcion": "Codo PVC Kondor para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 15.9
+},
+{
+"sku": "FER-00182",
+"nombre": "Codo PVC 0.75 pulg Huari",
+"marca": "Huari",
+"categoria": "Gasfitería",
+"descripcion": "Codo PVC Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 15.9
+},
+{
+"sku": "FER-00183",
+"nombre": "Codo PVC 0.75 pulg Vilca",
+"marca": "Vilca",
+"categoria": "Gasfitería",
+"descripcion": "Codo PVC Vilca para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 20.9
+},
+{
+"sku": "FER-00184",
+"nombre": "Codo PVC 0.75 pulg Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Gasfitería",
+"descripcion": "Codo PVC Titan Sur para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 19.9
+},
+{
+"sku": "FER-00185",
+"nombre": "Llave de paso 0.5 pulg Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Gasfitería",
+"descripcion": "Llave de paso Titan Sur para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 39.9
+},
+{
+"sku": "FER-00186",
+"nombre": "Llave de paso 0.5 pulg Vilca",
+"marca": "Vilca",
+"categoria": "Gasfitería",
+"descripcion": "Llave de paso Vilca para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 38.9
+},
+{
+"sku": "FER-00187",
+"nombre": "Llave de paso 0.5 pulg Kondor",
+"marca": "Kondor",
+"categoria": "Gasfitería",
+"descripcion": "Llave de paso Kondor para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 33.9
+},
+{
+"sku": "FER-00188",
+"nombre": "Llave de paso 0.5 pulg Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Gasfitería",
+"descripcion": "Llave de paso Andes Pro para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 39.9
+},
+{
+"sku": "FER-00189",
+"nombre": "Llave de paso 0.75 pulg Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Gasfitería",
+"descripcion": "Llave de paso Andes Pro para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 40.9
+},
+{
+"sku": "FER-00190",
+"nombre": "Llave de paso 0.75 pulg Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Gasfitería",
+"descripcion": "Llave de paso Titan Sur para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 56.9
+},
+{
+"sku": "FER-00191",
+"nombre": "Llave de paso 0.75 pulg Pucará",
+"marca": "Pucará",
+"categoria": "Gasfitería",
+"descripcion": "Llave de paso Pucará para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 51.9
+},
+{
+"sku": "FER-00192",
+"nombre": "Llave de paso 0.75 pulg Kondor",
+"marca": "Kondor",
+"categoria": "Gasfitería",
+"descripcion": "Llave de paso Kondor para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 48.9
+},
+{
+"sku": "FER-00193",
+"nombre": "Grifo de cocina Vilca",
+"marca": "Vilca",
+"categoria": "Gasfitería",
+"descripcion": "Grifo de cocina Vilca para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 355.9
+},
+{
+"sku": "FER-00194",
+"nombre": "Grifo de cocina Huari",
+"marca": "Huari",
+"categoria": "Gasfitería",
+"descripcion": "Grifo de cocina Huari para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 264.9
+},
+{
+"sku": "FER-00195",
+"nombre": "Grifo de cocina Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Gasfitería",
+"descripcion": "Grifo de cocina Andes Pro para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 348.9
+},
+{
+"sku": "FER-00196",
+"nombre": "Grifo de cocina Pucará",
+"marca": "Pucará",
+"categoria": "Gasfitería",
+"descripcion": "Grifo de cocina Pucará para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 275.9
+},
+{
+"sku": "FER-00197",
+"nombre": "Cinta teflon 10 m Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Gasfitería",
+"descripcion": "Cinta teflon Andes Pro para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 42.9
+},
+{
+"sku": "FER-00198",
+"nombre": "Cinta teflon 10 m Huari",
+"marca": "Huari",
+"categoria": "Gasfitería",
+"descripcion": "Cinta teflon Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 30.9
+},
+{
+"sku": "FER-00199",
+"nombre": "Cinta teflon 10 m Vilca",
+"marca": "Vilca",
+"categoria": "Gasfitería",
+"descripcion": "Cinta teflon Vilca para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 31.9
+},
+{
+"sku": "FER-00200",
+"nombre": "Cinta teflon 10 m Pucará",
+"marca": "Pucará",
+"categoria": "Gasfitería",
+"descripcion": "Cinta teflon Pucará para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 33.9
+},
+{
+"sku": "FER-00201",
+"nombre": "Cinta teflon 25 m Vilca",
+"marca": "Vilca",
+"categoria": "Gasfitería",
+"descripcion": "Cinta teflon Vilca para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 45.9
+},
+{
+"sku": "FER-00202",
+"nombre": "Cinta teflon 25 m Pucará",
+"marca": "Pucará",
+"categoria": "Gasfitería",
+"descripcion": "Cinta teflon Pucará para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 55.9
+},
+{
+"sku": "FER-00203",
+"nombre": "Cinta teflon 25 m Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Gasfitería",
+"descripcion": "Cinta teflon Titan Sur para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 46.9
+},
+{
+"sku": "FER-00204",
+"nombre": "Cinta teflon 25 m Kondor",
+"marca": "Kondor",
+"categoria": "Gasfitería",
+"descripcion": "Cinta teflon Kondor para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 38.9
+},
+{
+"sku": "FER-00205",
+"nombre": "Cable eléctrico 2.5 mm2 negro Huari",
+"marca": "Huari",
+"categoria": "Electricidad",
+"descripcion": "Cable eléctrico Huari para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 196.9
+},
+{
+"sku": "FER-00206",
+"nombre": "Cable eléctrico 2.5 mm2 rojo Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Electricidad",
+"descripcion": "Cable eléctrico Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 236.9
+},
+{
+"sku": "FER-00207",
+"nombre": "Cable eléctrico 2.5 mm2 blanco Vilca",
+"marca": "Vilca",
+"categoria": "Electricidad",
+"descripcion": "Cable eléctrico Vilca para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 229.9
+},
+{
+"sku": "FER-00208",
+"nombre": "Cable eléctrico 2.5 mm2 azul Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Electricidad",
+"descripcion": "Cable eléctrico Andes Pro para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 244.9
+},
+{
+"sku": "FER-00209",
+"nombre": "Cable eléctrico 4 mm2 rojo Pucará",
+"marca": "Pucará",
+"categoria": "Electricidad",
+"descripcion": "Cable eléctrico Pucará para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 260.9
+},
+{
+"sku": "FER-00210",
+"nombre": "Cable eléctrico 4 mm2 gris Kondor",
+"marca": "Kondor",
+"categoria": "Electricidad",
+"descripcion": "Cable eléctrico Kondor para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 257.9
+},
+{
+"sku": "FER-00211",
+"nombre": "Cable eléctrico 4 mm2 azul Vilca",
+"marca": "Vilca",
+"categoria": "Electricidad",
+"descripcion": "Cable eléctrico Vilca para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 308.9
+},
+{
+"sku": "FER-00212",
+"nombre": "Cable eléctrico 4 mm2 rojo Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Electricidad",
+"descripcion": "Cable eléctrico Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 225.9
+},
+{
+"sku": "FER-00213",
+"nombre": "Cable eléctrico 6 mm2 rojo Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Electricidad",
+"descripcion": "Cable eléctrico Titan Sur para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 336.9
+},
+{
+"sku": "FER-00214",
+"nombre": "Cable eléctrico 6 mm2 negro Vilca",
+"marca": "Vilca",
+"categoria": "Electricidad",
+"descripcion": "Cable eléctrico Vilca para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 371.9
+},
+{
+"sku": "FER-00215",
+"nombre": "Cable eléctrico 6 mm2 azul Pucará",
+"marca": "Pucará",
+"categoria": "Electricidad",
+"descripcion": "Cable eléctrico Pucará para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 374.9
+},
+{
+"sku": "FER-00216",
+"nombre": "Cable eléctrico 6 mm2 verde Kondor",
+"marca": "Kondor",
+"categoria": "Electricidad",
+"descripcion": "Cable eléctrico Kondor para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 387.9
+},
+{
+"sku": "FER-00217",
+"nombre": "Interruptor simple verde Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Electricidad",
+"descripcion": "Interruptor simple Andes Pro para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 388.9
+},
+{
+"sku": "FER-00218",
+"nombre": "Interruptor simple negro Pucará",
+"marca": "Pucará",
+"categoria": "Electricidad",
+"descripcion": "Interruptor simple Pucará para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 451.9
+},
+{
+"sku": "FER-00219",
+"nombre": "Interruptor simple azul Kondor",
+"marca": "Kondor",
+"categoria": "Electricidad",
+"descripcion": "Interruptor simple Kondor para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 457.9
+},
+{
+"sku": "FER-00220",
+"nombre": "Interruptor simple gris Huari",
+"marca": "Huari",
+"categoria": "Electricidad",
+"descripcion": "Interruptor simple Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 345.9
+},
+{
+"sku": "FER-00221",
+"nombre": "Tomacorriente doble verde Vilca",
+"marca": "Vilca",
+"categoria": "Electricidad",
+"descripcion": "Tomacorriente doble Vilca para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 161.9
+},
+{
+"sku": "FER-00222",
+"nombre": "Tomacorriente doble verde Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Electricidad",
+"descripcion": "Tomacorriente doble Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 163.9
+},
+{
+"sku": "FER-00223",
+"nombre": "Tomacorriente doble gris Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Electricidad",
+"descripcion": "Tomacorriente doble Andes Pro para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 170.9
+},
+{
+"sku": "FER-00224",
+"nombre": "Tomacorriente doble negro Huari",
+"marca": "Huari",
+"categoria": "Electricidad",
+"descripcion": "Tomacorriente doble Huari para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 154.9
+},
+{
+"sku": "FER-00225",
+"nombre": "Foco LED 9 W rojo Huari",
+"marca": "Huari",
+"categoria": "Electricidad",
+"descripcion": "Foco LED Huari para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 88.9
+},
+{
+"sku": "FER-00226",
+"nombre": "Foco LED 9 W gris Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Electricidad",
+"descripcion": "Foco LED Andes Pro para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 82.9
+},
+{
+"sku": "FER-00227",
+"nombre": "Foco LED 9 W negro Pucará",
+"marca": "Pucará",
+"categoria": "Electricidad",
+"descripcion": "Foco LED Pucará para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 93.9
+},
+{
+"sku": "FER-00228",
+"nombre": "Foco LED 9 W rojo Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Electricidad",
+"descripcion": "Foco LED Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 86.9
+},
+{
+"sku": "FER-00229",
+"nombre": "Foco LED 12 W azul Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Electricidad",
+"descripcion": "Foco LED Andes Pro para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 115.9
+},
+{
+"sku": "FER-00230",
+"nombre": "Foco LED 12 W gris Pucará",
+"marca": "Pucará",
+"categoria": "Electricidad",
+"descripcion": "Foco LED Pucará para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 113.9
+},
+{
+"sku": "FER-00231",
+"nombre": "Foco LED 12 W rojo Kondor",
+"marca": "Kondor",
+"categoria": "Electricidad",
+"descripcion": "Foco LED Kondor para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 118.9
+},
+{
+"sku": "FER-00232",
+"nombre": "Foco LED 12 W gris Vilca",
+"marca": "Vilca",
+"categoria": "Electricidad",
+"descripcion": "Foco LED Vilca para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 101.9
+},
+{
+"sku": "FER-00233",
+"nombre": "Foco LED 18 W rojo Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Electricidad",
+"descripcion": "Foco LED Andes Pro para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 139.9
+},
+{
+"sku": "FER-00234",
+"nombre": "Foco LED 18 W verde Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Electricidad",
+"descripcion": "Foco LED Titan Sur para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 142.9
+},
+{
+"sku": "FER-00235",
+"nombre": "Foco LED 18 W rojo Pucará",
+"marca": "Pucará",
+"categoria": "Electricidad",
+"descripcion": "Foco LED Pucará para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 125.9
+},
+{
+"sku": "FER-00236",
+"nombre": "Foco LED 18 W azul Kondor",
+"marca": "Kondor",
+"categoria": "Electricidad",
+"descripcion": "Foco LED Kondor para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 161.9
+},
+{
+"sku": "FER-00237",
+"nombre": "Extensión eléctrica 3 m azul Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Electricidad",
+"descripcion": "Extensión eléctrica Andes Pro para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 384.9
+},
+{
+"sku": "FER-00238",
+"nombre": "Extensión eléctrica 3 m azul Huari",
+"marca": "Huari",
+"categoria": "Electricidad",
+"descripcion": "Extensión eléctrica Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 375.9
+},
+{
+"sku": "FER-00239",
+"nombre": "Extensión eléctrica 3 m negro Kondor",
+"marca": "Kondor",
+"categoria": "Electricidad",
+"descripcion": "Extensión eléctrica Kondor para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 293.9
+},
+{
+"sku": "FER-00240",
+"nombre": "Extensión eléctrica 3 m verde Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Electricidad",
+"descripcion": "Extensión eléctrica Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 395.9
+},
+{
+"sku": "FER-00241",
+"nombre": "Extensión eléctrica 5 m blanco Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Electricidad",
+"descripcion": "Extensión eléctrica Titan Sur para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 487.9
+},
+{
+"sku": "FER-00242",
+"nombre": "Extensión eléctrica 5 m negro Huari",
+"marca": "Huari",
+"categoria": "Electricidad",
+"descripcion": "Extensión eléctrica Huari para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 510.9
+},
+{
+"sku": "FER-00243",
+"nombre": "Extensión eléctrica 5 m verde Kondor",
+"marca": "Kondor",
+"categoria": "Electricidad",
+"descripcion": "Extensión eléctrica Kondor para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 407.9
+},
+{
+"sku": "FER-00244",
+"nombre": "Extensión eléctrica 5 m negro Vilca",
+"marca": "Vilca",
+"categoria": "Electricidad",
+"descripcion": "Extensión eléctrica Vilca para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 398.9
+},
+{
+"sku": "FER-00245",
+"nombre": "Manguera 15 m rojo Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Jardín",
+"descripcion": "Manguera Titan Sur para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 314.9
+},
+{
+"sku": "FER-00246",
+"nombre": "Manguera 15 m negro Kondor",
+"marca": "Kondor",
+"categoria": "Jardín",
+"descripcion": "Manguera Kondor para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 244.9
+},
+{
+"sku": "FER-00247",
+"nombre": "Manguera 15 m gris Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Jardín",
+"descripcion": "Manguera Andes Pro para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 218.9
+},
+{
+"sku": "FER-00248",
+"nombre": "Manguera 15 m rojo Huari",
+"marca": "Huari",
+"categoria": "Jardín",
+"descripcion": "Manguera Huari para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 246.9
+},
+{
+"sku": "FER-00249",
+"nombre": "Manguera 25 m negro Vilca",
+"marca": "Vilca",
+"categoria": "Jardín",
+"descripcion": "Manguera Vilca para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 316.9
+},
+{
+"sku": "FER-00250",
+"nombre": "Manguera 25 m azul Pucará",
+"marca": "Pucará",
+"categoria": "Jardín",
+"descripcion": "Manguera Pucará para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 369.9
+},
+{
+"sku": "FER-00251",
+"nombre": "Manguera 25 m blanco Huari",
+"marca": "Huari",
+"categoria": "Jardín",
+"descripcion": "Manguera Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 309.9
+},
+{
+"sku": "FER-00252",
+"nombre": "Manguera 25 m verde Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Jardín",
+"descripcion": "Manguera Titan Sur para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 339.9
+},
+{
+"sku": "FER-00253",
+"nombre": "Manguera 50 m negro Vilca",
+"marca": "Vilca",
+"categoria": "Jardín",
+"descripcion": "Manguera Vilca para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 354.9
+},
+{
+"sku": "FER-00254",
+"nombre": "Manguera 50 m rojo Pucará",
+"marca": "Pucará",
+"categoria": "Jardín",
+"descripcion": "Manguera Pucará para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 417.9
+},
+{
+"sku": "FER-00255",
+"nombre": "Manguera 50 m verde Huari",
+"marca": "Huari",
+"categoria": "Jardín",
+"descripcion": "Manguera Huari para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 381.9
+},
+{
+"sku": "FER-00256",
+"nombre": "Manguera 50 m rojo Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Jardín",
+"descripcion": "Manguera Andes Pro para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 487.9
+},
+{
+"sku": "FER-00257",
+"nombre": "Tijera de podar 8 pulg negro Huari",
+"marca": "Huari",
+"categoria": "Jardín",
+"descripcion": "Tijera de podar Huari para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 29.9
+},
+{
+"sku": "FER-00258",
+"nombre": "Tijera de podar 8 pulg rojo Pucará",
+"marca": "Pucará",
+"categoria": "Jardín",
+"descripcion": "Tijera de podar Pucará para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 38.9
+},
+{
+"sku": "FER-00259",
+"nombre": "Tijera de podar 8 pulg azul Vilca",
+"marca": "Vilca",
+"categoria": "Jardín",
+"descripcion": "Tijera de podar Vilca para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 29.9
+},
+{
+"sku": "FER-00260",
+"nombre": "Tijera de podar 8 pulg negro Kondor",
+"marca": "Kondor",
+"categoria": "Jardín",
+"descripcion": "Tijera de podar Kondor para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 32.9
+},
+{
+"sku": "FER-00261",
+"nombre": "Pala negro Andes Pro",
+"marca": "Andes Pro",
+"categoria": "Jardín",
+"descripcion": "Pala Andes Pro para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 331.9
+},
+{
+"sku": "FER-00262",
+"nombre": "Pala negro Pucará",
+"marca": "Pucará",
+"categoria": "Jardín",
+"descripcion": "Pala Pucará para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 233.9
+},
+{
+"sku": "FER-00263",
+"nombre": "Pala blanco Huari",
+"marca": "Huari",
+"categoria": "Jardín",
+"descripcion": "Pala Huari para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 269.9
+},
+{
+"sku": "FER-00264",
+"nombre": "Pala verde Kondor",
+"marca": "Kondor",
+"categoria": "Jardín",
+"descripcion": "Pala Kondor para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 306.9
+},
+{
+"sku": "FER-00265",
+"nombre": "Carretilla 3 pies3 verde Pucará",
+"marca": "Pucará",
+"categoria": "Jardín",
+"descripcion": "Carretilla Pucará para uso doméstico y profesional. Garantía de 24 meses.",
+"precio": 458.9
+},
+{
+"sku": "FER-00266",
+"nombre": "Carretilla 3 pies3 blanco Vilca",
+"marca": "Vilca",
+"categoria": "Jardín",
+"descripcion": "Carretilla Vilca para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 445.9
+},
+{
+"sku": "FER-00267",
+"nombre": "Carretilla 3 pies3 azul Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Jardín",
+"descripcion": "Carretilla Titan Sur para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 496.9
+},
+{
+"sku": "FER-00268",
+"nombre": "Carretilla 3 pies3 azul Kondor",
+"marca": "Kondor",
+"categoria": "Jardín",
+"descripcion": "Carretilla Kondor para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 356.9
+},
+{
+"sku": "FER-00269",
+"nombre": "Carretilla 5 pies3 azul Kondor",
+"marca": "Kondor",
+"categoria": "Jardín",
+"descripcion": "Carretilla Kondor para uso doméstico y profesional. Garantía de 6 meses.",
+"precio": 557.9
+},
+{
+"sku": "FER-00270",
+"nombre": "Carretilla 5 pies3 negro Vilca",
+"marca": "Vilca",
+"categoria": "Jardín",
+"descripcion": "Carretilla Vilca para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 514.9
+},
+{
+"sku": "FER-00271",
+"nombre": "Carretilla 5 pies3 rojo Titan Sur",
+"marca": "Titan Sur",
+"categoria": "Jardín",
+"descripcion": "Carretilla Titan Sur para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 459.9
+},
+{
+"sku": "FER-00272",
+"nombre": "Carretilla 5 pies3 verde Pucará",
+"marca": "Pucará",
+"categoria": "Jardín",
+"descripcion": "Carretilla Pucará para uso doméstico y profesional. Garantía de 12 meses.",
+"precio": 481.9
+}
+]
