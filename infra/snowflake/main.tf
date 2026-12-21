@@ -2,8 +2,8 @@ terraform {
   required_version = ">= 1.9"
   required_providers {
     snowflake = {
-      source  = "Snowflake-Labs/snowflake"
-      version = "= 2.5.0"
+      source  = "snowflakedb/snowflake"
+      version = "= 2.24.0"
     }
   }
 }
@@ -18,9 +18,8 @@ provider "snowflake" {
 resource "snowflake_resource_monitor" "tienda" {
   name         = "TIENDA_MONITOR"
   credit_quota = var.cuota_creditos
-  frequency    = "MONTHLY"
-  # 'start_timestamp' es opcional: sin el, el periodo empieza al crear el monitor
-  notify_triggers          = [75, 90]
+  # Sin frequency/start_timestamp (el provider exige ambos juntos) Snowflake usa ciclo mensual desde la creacion.
+  notify_triggers           = [75, 90]
   suspend_trigger           = 100
   suspend_immediate_trigger = 110
 }
