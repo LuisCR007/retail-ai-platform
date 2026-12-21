@@ -42,6 +42,15 @@ def test_sin_secretos_ni_credenciales():
         assert "$env." in texto, f"{f.name}: los destinos deben venir de variables"
 
 
+def test_postventa_decide_el_mensaje_por_segmento_rfm():
+    d = json.loads((AQUI / "seguimiento-postventa.json").read_text(encoding="utf-8"))
+    codigo = next(n for n in d["nodes"] if n["type"] == "n8n-nodes-base.code")["parameters"]["jsCode"]
+    segmentos = {"campeon", "leal", "reciente", "en_riesgo", "dormido", "regular"}   # los de marketing/rfm.py
+    assert all(s + ":" in codigo for s in segmentos)
+    envio = next(n for n in d["nodes"] if n["name"] == "Solicitar reseña")["parameters"]["jsonBody"]
+    assert "$json.segmento" in envio and "$json.mensaje" in envio
+
+
 if __name__ == "__main__":
     for nombre, fn in list(globals().items()):
         if nombre.startswith("test_"):

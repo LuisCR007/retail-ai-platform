@@ -46,6 +46,58 @@ public class ReglasContables
         Assert.Throws<ArgumentException>(() => Contabilidad.Calcular([new(sku, cantidad)], Catalogo, 0.18m));
 }
 
+public class CacheDeStock
+{
+    sealed class Memoria : IAlmacen
+    {
+        public readonly Dictionary<string, string> Datos = [];
+        public TimeSpan? UltimoTtl;
+        public Task<string?> Leer(string clave) => Task.FromResult(Datos.GetValueOrDefault(clave));
+        public Task Guardar(string clave, string valor, TimeSpan ttl) { Datos[clave] = valor; UltimoTtl = ttl; return Task.CompletedTask; }
+        public Task Borrar(IEnumerable<string> claves) { foreach (var c in claves) Datos.Remove(c); return Task.CompletedTask; }
+    }
+
+    sealed class Caido : IAlmacen
+    {
+        public Task<string?> Leer(string clave) => throw new InvalidOperationException("Redis caido");
+        public Task Guardar(string clave, string valor, TimeSpan ttl) => throw new InvalidOperationException("Redis caido");
+        public Task Borrar(IEnumerable<string> claves) => throw new InvalidOperationException("Redis caido");
+    }
+
+    [Fact]
+    public async Task La_segunda_lectura_sale_de_la_cache_con_TTL_y_se_invalida()
+    {
+        var m = new Memoria();
+        var cache = new CacheStock(m, TimeSpan.FromSeconds(30));
+        var cargas = 0;
+        Task<int?> Cargar() { cargas++; return Task.FromResult<int?>(7 + cargas); }
+        Assert.Equal(8, await cache.Leer("LIM01", "A", Cargar));
+        Assert.Equal(8, await cache.Leer("LIM01", "A", Cargar));   // cacheado: no vuelve a cargar
+        Assert.Equal(1, cargas);
+        Assert.Equal(TimeSpan.FromSeconds(30), m.UltimoTtl);
+        await cache.Invalidar("LIM01", ["A", "A"]);
+        Assert.Equal(9, await cache.Leer("LIM01", "A", Cargar));   // tras vender o devolver, se relee de la base
+    }
+
+    [Fact]
+    public async Task Sin_cache_o_con_cache_caida_el_servicio_responde_igual()
+    {
+        foreach (var cache in new[] { new CacheStock(null, TimeSpan.FromSeconds(5)), new CacheStock(new Caido(), TimeSpan.FromSeconds(5)) })
+        {
+            Assert.Equal(5, await cache.Leer("LIM01", "A", () => Task.FromResult<int?>(5)));
+            await cache.Invalidar("LIM01", ["A"]);   // no lanza
+        }
+    }
+
+    [Fact]
+    public async Task Un_producto_inexistente_no_se_cachea()
+    {
+        var m = new Memoria();
+        Assert.Null(await new CacheStock(m, TimeSpan.FromSeconds(5)).Leer("LIM01", "Z", () => Task.FromResult<int?>(null)));
+        Assert.Empty(m.Datos);
+    }
+}
+
 public class Api(WebApplicationFactory<Program> f) : IClassFixture<WebApplicationFactory<Program>>
 {
     // PostgreSQL real: en CI es un servicio del job; en local, cualquier base de prueba (nunca una productiva).
@@ -143,6 +195,13 @@ public class Api(WebApplicationFactory<Program> f) : IClassFixture<WebApplicatio
         Assert.Equal(3, lineas.Count);
         Assert.Equal(Valor(valorVenta), lineas.Sum(l => Valor(l.Element(cbc + "LineExtensionAmount")!)));   // las lineas suman el valor de venta exacto
         Assert.Equal(Valor(total), Valor(valorVenta) + Valor(xml.Root.Elements().First(e => e.Name.LocalName == "TaxTotal").Element(cbc + "TaxAmount")!));
+    }
+
+    [Fact]
+    public async Task Rechaza_un_codigo_de_cliente_con_caracteres_raros()
+    {
+        var r = await Cliente().PostAsJsonAsync("/pedidos", new { items = new[] { new { sku = "FER-00001", cantidad = 1 } }, cliente = "x'; DROP TABLE pedido;--" }, T);
+        Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
     }
 
     [Fact]

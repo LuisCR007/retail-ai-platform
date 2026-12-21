@@ -29,6 +29,8 @@ public sealed class Libro(NpgsqlDataSource bd)
           valor_venta NUMERIC(12,2) NOT NULL CHECK (valor_venta >= 0),
           igv NUMERIC(12,2) NOT NULL CHECK (igv >= 0),
           total NUMERIC(12,2) NOT NULL CHECK (total = valor_venta + igv));
+        -- cliente sintetico opcional (codigo, no datos personales): alimenta la segmentacion RFM
+        ALTER TABLE pedido ADD COLUMN IF NOT EXISTS cliente TEXT;
         CREATE TABLE IF NOT EXISTS linea_pedido (
           pedido_id BIGINT NOT NULL REFERENCES pedido(id),
           linea SMALLINT NOT NULL,
@@ -90,12 +92,12 @@ public sealed class Libro(NpgsqlDataSource bd)
 
     /// <summary>Devuelve el id del pedido; si la clave ya se uso (doble clic, reintento), devuelve el pedido existente.
     /// Si alguna linea no tiene stock, no se guarda nada (SinStockException).</summary>
-    public async Task<(long Id, bool Nuevo)> Registrar(Calculo k, string tienda, string? clave)
+    public async Task<(long Id, bool Nuevo)> Registrar(Calculo k, string tienda, string? clave, string? cliente = null)
     {
         await using var c = await bd.OpenConnectionAsync();
         await using var tx = await c.BeginTransactionAsync();
-        var id = await Escalar(c, "INSERT INTO pedido (clave_idempotencia, tienda, valor_venta, igv, total) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (clave_idempotencia) DO NOTHING RETURNING id",
-            (object?)clave ?? DBNull.Value, tienda, k.ValorVenta, k.Igv, k.Total);
+        var id = await Escalar(c, "INSERT INTO pedido (clave_idempotencia, tienda, valor_venta, igv, total, cliente) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (clave_idempotencia) DO NOTHING RETURNING id",
+            (object?)clave ?? DBNull.Value, tienda, k.ValorVenta, k.Igv, k.Total, (object?)cliente ?? DBNull.Value);
         if (id is not long nuevo)
             return ((long)(await Escalar(c, "SELECT id FROM pedido WHERE clave_idempotencia = $1", clave!))!, false);
         foreach (var (l, n) in k.Lineas.Select((l, n) => (l, (short)(n + 1))))
@@ -113,7 +115,7 @@ public sealed class Libro(NpgsqlDataSource bd)
 
     /// <summary>Registra una nota de credito por devolucion: nota, asiento de extorno y reposicion de stock, juntos.
     /// Devuelve null si el pedido no existe.</summary>
-    public async Task<(long Id, Calculo Calculo)?> RegistrarNotaCredito(long pedidoId, IReadOnlyList<Item> devoluciones, decimal tasaIgv)
+    public async Task<(long Id, Calculo Calculo, string Tienda)?> RegistrarNotaCredito(long pedidoId, IReadOnlyList<Item> devoluciones, decimal tasaIgv)
     {
         await using var c = await bd.OpenConnectionAsync();
         await using var tx = await c.BeginTransactionAsync();
@@ -137,7 +139,7 @@ public sealed class Libro(NpgsqlDataSource bd)
         }
         await Asentar(c, k, pedidoId, nota);
         await tx.CommitAsync();
-        return (nota, k);
+        return (nota, k, tienda);
     }
 
     public async Task<PedidoGuardado?> Pedido(long id)

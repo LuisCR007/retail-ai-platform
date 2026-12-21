@@ -1,0 +1,23 @@
+{
+  "name": "snowflake-sink",
+  "config": {
+    "connector.class": "com.snowflake.kafka.connector.SnowflakeSinkConnector",
+    "tasks.max": "1",
+    "topics": "tienda.public.pedido,tienda.public.linea_pedido,tienda.public.nota_credito,tienda.public.stock",
+    "snowflake.topic2table.map": "tienda.public.pedido:PEDIDO,tienda.public.linea_pedido:LINEA_PEDIDO,tienda.public.nota_credito:NOTA_CREDITO,tienda.public.stock:STOCK",
+    "snowflake.url.name": "${env:SNOWFLAKE_URL}",
+    "snowflake.user.name": "${env:SNOWFLAKE_USER}",
+    "snowflake.private.key": "${env:SNOWFLAKE_PRIVATE_KEY}",
+    "snowflake.private.key.passphrase": "${env:SNOWFLAKE_PRIVATE_KEY_PASSPHRASE}",
+    "snowflake.role.name": "TIENDA_INGESTA",
+    "snowflake.database.name": "TIENDA",
+    "snowflake.schema.name": "RAW",
+    "snowflake.ingestion.method": "SNOWPIPE_STREAMING",
+    "buffer.flush.time": "60",
+    "buffer.count.records": "10000",
+    "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "false",
+    "errors.log.enable": "true"
+  }
+}

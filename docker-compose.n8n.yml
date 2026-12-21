@@ -14,8 +14,10 @@ services:
       STOCK_UMBRAL: ${STOCK_UMBRAL:-5}
       REPOSICION_WEBHOOK_URL: ${REPOSICION_WEBHOOK_URL:-}
       RESENA_WEBHOOK_URL: ${RESENA_WEBHOOK_URL:-}
+      SEGMENTOS_ARCHIVO: /segmentos/segmentos.json   # lo escribe: python marketing/rfm.py --json marketing/salida/segmentos.json
     volumes:
       - ./automatizacion/n8n:/flujos:ro
+      - ./marketing/salida:/segmentos:ro
       - n8n_datos:/home/node/.n8n
     entrypoint: ["/bin/sh", "-c", "n8n import:workflow --separate --input=/flujos/ && exec n8n start"]
 volumes:

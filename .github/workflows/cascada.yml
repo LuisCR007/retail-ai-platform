@@ -62,8 +62,28 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Flujos n8n (estructura, sin secretos) y muestra sintetica del BI
         run: python3 automatizacion/n8n/test_flujos.py && python3 bi/test_muestra.py
+  cdc-marketing:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.12-alpine
+        env: {POSTGRES_PASSWORD: solo-ci}
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 20
+    env: {PRUEBAS_DATABASE_URL: "postgresql://postgres:solo-ci@127.0.0.1:5432/postgres"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Conectores CDC (sin secretos) y RFM contra PostgreSQL
+        run: pip install pytest "psycopg[binary]==3.3.10" && python -m pytest cdc marketing automatizacion -q
+  snowflake-terraform:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: infra/snowflake}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Solo formato y validacion: sin backend, sin credenciales, sin plan ni apply.
+      - run: terraform fmt -check -recursive && terraform init -backend=false -input=false && terraform validate
   cascada:
-    needs: [buscador-rust, pedidos-dotnet, web-angular, web-e2e, automatizacion-y-bi]
+    needs: [buscador-rust, pedidos-dotnet, web-angular, web-e2e, automatizacion-y-bi, cdc-marketing, snowflake-terraform]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     env:
