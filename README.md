@@ -25,6 +25,24 @@ PRUEBAS_BD="Host=...;Database=...;Username=...;Password=..." dotnet test --proje
 cd web && npm ci && npx ng build
 ```
 
+## Recomendaciones de canasta
+
+El generador crea 200 000 compras sintéticas con semilla fija. Por ejemplo, combina pintura con accesorios y tubos PVC con codos de la misma medida o cinta de teflón. El modelo cuenta pares de SKU en 160 000 compras. Conserva los que aparecen juntos al menos diez veces y tienen lift mayor que 1 (coinciden más de lo esperado por azar). Para cada SKU devuelve hasta cinco productos ordenados por confianza, la proporción de sus compras que incluye al otro producto.
+
+En las 40 000 compras reservadas, el primer SKU es la consulta y los demás son relevantes. Hit-rate@5 mide la fracción de consultas con algún acierto y NDCG@5 premia los aciertos en los primeros puestos. El script imprime ambas métricas en JSON y termina con código 1 si alguna no supera a los más vendidos del entrenamiento.
+
+Desde la raíz, en PowerShell:
+
+```powershell
+python recomendador/generar_canastas.py
+python recomendador/entrenar.py
+$env:CATALOGO = "catalogo/catalogo.json"
+$env:RECOMENDACIONES = "recomendador/recomendaciones.json"
+cargo run --manifest-path buscador/Cargo.toml
+```
+
+Consulta `GET http://127.0.0.1:8080/recomendaciones/FER-00001`. El buscador carga el archivo al arrancar (por defecto, `recomendaciones.json` en el directorio de ejecución). Devuelve un arreglo de productos, vacío si el SKU carece de reglas, o HTTP 404 si el SKU no existe.
+
 ## Despliegue
 `.github/workflows/cascada.yml`: pruebas de los 3 servicios → imágenes sin CVE críticas (Trivy) → Kubernetes (kind) dev → test → prod.
 En cada ambiente se prueba como un cliente (buscar con error de tipeo, cotizar, leer el balance) y, si falla, **rollback automático verificado**.

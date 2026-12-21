@@ -2,6 +2,8 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
+pub mod recomendaciones;
+
 #[derive(Clone, Deserialize, Serialize)]
 pub struct Producto {
     pub sku: String,
