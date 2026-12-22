@@ -1,10 +1,11 @@
 """Pruebas de RFM: reglas puras y una corrida contra PostgreSQL local (PRUEBAS_DATABASE_URL, por defecto el 55432; se omite si
-no responde). Usa un esquema temporal propio y lo borra. Uso: python -m pytest marketing"""
+no responde; con PRUEBAS_DATABASE_URL definida nunca se omite). Usa un esquema de nombre unico y borra solo ese. Uso: python -m pytest marketing"""
 import datetime as dt
 import json
 import os
 import pathlib
 import sys
+import uuid
 
 import pytest
 
@@ -16,12 +17,30 @@ BD = os.environ.get("PRUEBAS_DATABASE_URL", "postgresql://postgres@127.0.0.1:554
 
 
 def _hay_bd():
+    # Con URL explicita (CI) no se omite nunca: si la conexion falla, la prueba falla. Solo el valor por defecto local se omite.
+    if "PRUEBAS_DATABASE_URL" in os.environ:
+        return True
     try:
         import psycopg
         psycopg.connect(BD, connect_timeout=2).close()
         return True
     except Exception:
         return False
+
+
+def test_crea_el_directorio_de_salida(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://x")
+    monkeypatch.setattr(rfm, "leer", lambda url: [("CLI-01", AHORA, 2, 10)])
+    destino = tmp_path / "nuevo" / "salida"
+    rfm.main(["--csv", str(destino / "s.csv"), "--json", str(destino / "s.json")])
+    assert json.loads((destino / "s.json").read_text(encoding="utf-8")).keys() == {"CLI-01"}
+
+
+def test_sql_y_python_usan_el_mismo_desempate_y_dias_completos():
+    sql = (pathlib.Path(__file__).parents[1] / "infra/snowflake/sql/03_rfm.sql").read_text(encoding="utf-8")
+    for orden in ("recencia_dias, cliente)", "frecuencia, monto, cliente)", "monto, cliente)"):
+        assert f"OVER (ORDER BY {orden}" in sql
+    assert "DATEDIFF('day'" not in sql and "/ 86400" in sql   # dias completos, como (ahora - ultima).days
 
 
 def test_ntile_reparte_como_sql():
@@ -41,10 +60,10 @@ def test_segmentos_por_comportamiento():
 @pytest.mark.skipif(not _hay_bd(), reason="Sin PostgreSQL de prueba (PRUEBAS_DATABASE_URL o 127.0.0.1:55432)")
 def test_contra_postgresql_local(tmp_path, monkeypatch):
     import psycopg
+    esquema = "prueba_rfm_" + uuid.uuid4().hex[:12]   # unico por corrida; solo se borra el que esta prueba creo
     with psycopg.connect(BD, autocommit=True) as con:
-        con.execute("CREATE SCHEMA IF NOT EXISTS prueba_rfm")
-        con.execute("SET search_path TO prueba_rfm")
-        con.execute("DROP TABLE IF EXISTS nota_credito, pedido")
+        con.execute(f"CREATE SCHEMA {esquema}")
+        con.execute(f"SET search_path TO {esquema}")
         con.execute("CREATE TABLE pedido (id BIGINT PRIMARY KEY, creado TIMESTAMPTZ, valor_venta NUMERIC(12,2), cliente TEXT)")
         con.execute("CREATE TABLE nota_credito (id BIGINT PRIMARY KEY, pedido_id BIGINT, valor_venta NUMERIC(12,2))")
         for i in range(1, 11):   # 10 clientes sinteticos; CLI-01 compra mucho y reciente, CLI-10 una vez y hace mucho
@@ -54,7 +73,7 @@ def test_contra_postgresql_local(tmp_path, monkeypatch):
         con.execute("INSERT INTO pedido VALUES (9999, now(), 10, NULL)")   # sin cliente: se ignora
         con.execute("INSERT INTO nota_credito VALUES (1, 100, 50)")
     try:
-        monkeypatch.setenv("DATABASE_URL", BD + ("&" if "?" in BD else "?") + "options=-csearch_path%3Dprueba_rfm")
+        monkeypatch.setenv("DATABASE_URL", BD + ("&" if "?" in BD else "?") + "options=-csearch_path%3D" + esquema)
         salida = tmp_path / "s.json"
         rfm.main(["--csv", str(tmp_path / "s.csv"), "--json", str(salida)])
         seg = json.loads(salida.read_text(encoding="utf-8"))
@@ -64,4 +83,4 @@ def test_contra_postgresql_local(tmp_path, monkeypatch):
         assert float(fila.split(",")[3]) == 10 * 500 - 50   # monto neto de la devolucion
     finally:
         with psycopg.connect(BD, autocommit=True) as con:
-            con.execute("DROP SCHEMA prueba_rfm CASCADE")
+            con.execute(f"DROP SCHEMA {esquema} CASCADE")

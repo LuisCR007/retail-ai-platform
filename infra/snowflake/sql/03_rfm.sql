@@ -7,7 +7,7 @@ USE SCHEMA ANALITICA;
 CREATE OR REPLACE VIEW RFM_CLIENTE AS
 WITH base AS (
   SELECT p.cliente,
-         DATEDIFF('day', MAX(p.creado), CURRENT_TIMESTAMP())           AS recencia_dias,
+         FLOOR(DATEDIFF('second', MAX(p.creado), CURRENT_TIMESTAMP()) / 86400) AS recencia_dias,
          COUNT(*)                                                       AS frecuencia,
          SUM(p.valor_venta) - COALESCE(MAX(d.devuelto), 0)              AS monto
   FROM PEDIDO_ACTUAL p
@@ -18,9 +18,9 @@ WITH base AS (
   GROUP BY p.cliente
 ), puntos AS (
   SELECT *,
-         6 - NTILE(5) OVER (ORDER BY recencia_dias)  AS r,
-         NTILE(5) OVER (ORDER BY frecuencia, monto)  AS f,
-         NTILE(5) OVER (ORDER BY monto)              AS m
+         6 - NTILE(5) OVER (ORDER BY recencia_dias, cliente)  AS r,
+         NTILE(5) OVER (ORDER BY frecuencia, monto, cliente)  AS f,
+         NTILE(5) OVER (ORDER BY monto, cliente)            AS m
   FROM base
 )
 SELECT cliente, recencia_dias, frecuencia, monto, r, f, m,

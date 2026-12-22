@@ -53,15 +53,37 @@ public class CacheDeStock
         public readonly Dictionary<string, string> Datos = [];
         public TimeSpan? UltimoTtl;
         public Task<string?> Leer(string clave) => Task.FromResult(Datos.GetValueOrDefault(clave));
-        public Task Guardar(string clave, string valor, TimeSpan ttl) { Datos[clave] = valor; UltimoTtl = ttl; return Task.CompletedTask; }
-        public Task Borrar(IEnumerable<string> claves) { foreach (var c in claves) Datos.Remove(c); return Task.CompletedTask; }
+        readonly Dictionary<string, long> gens = [];
+        public Task<long> Generacion(string clave) => Task.FromResult(gens.GetValueOrDefault(clave));
+        public Task<bool> GuardarSiGeneracion(string clave, string valor, TimeSpan ttl, long generacion)
+        {
+            if (gens.GetValueOrDefault(clave) != generacion) return Task.FromResult(false);
+            Datos[clave] = valor; UltimoTtl = ttl; return Task.FromResult(true);
+        }
+        public Task Borrar(IEnumerable<string> claves)
+        {
+            foreach (var c in claves) { Datos.Remove(c); gens[c] = gens.GetValueOrDefault(c) + 1; }
+            return Task.CompletedTask;
+        }
     }
 
     sealed class Caido : IAlmacen
     {
         public Task<string?> Leer(string clave) => throw new InvalidOperationException("Redis caido");
-        public Task Guardar(string clave, string valor, TimeSpan ttl) => throw new InvalidOperationException("Redis caido");
+        public Task<long> Generacion(string clave) => throw new InvalidOperationException("Redis caido");
+        public Task<bool> GuardarSiGeneracion(string clave, string valor, TimeSpan ttl, long generacion) => throw new InvalidOperationException("Redis caido");
         public Task Borrar(IEnumerable<string> claves) => throw new InvalidOperationException("Redis caido");
+    }
+
+    [Fact]
+    public async Task Una_lectura_lenta_no_deshace_una_invalidacion_concurrente()
+    {
+        var m = new Memoria();
+        var cache = new CacheStock(m, TimeSpan.FromSeconds(30));
+        // El GET lee 10 de la base; antes de guardarlo, una venta deja 9 e invalida.
+        Assert.Equal(10, await cache.Leer("LIM01", "A", async () => { await cache.Invalidar("LIM01", ["A"]); return 10; }));
+        Assert.Empty(m.Datos);   // el 10 viejo no quedo en cache
+        Assert.Equal(9, await cache.Leer("LIM01", "A", () => Task.FromResult<int?>(9)));
     }
 
     [Fact]

@@ -53,3 +53,15 @@ if __name__ == "__main__":
         if nombre.startswith("test_"):
             fn()
     print("conectores cdc ok")
+
+
+def test_vistas_actuales_toman_la_clave_del_borrado_y_ordenan_por_offset():
+    import pathlib
+    sql = (pathlib.Path(__file__).parents[1] / "infra/snowflake/sql/01_estado_actual.sql").read_text(encoding="utf-8")
+    codigo = "\n".join(l for l in sql.splitlines() if not l.startswith("--"))
+    assert "ts_ms" not in codigo      # ts_ms puede empatar: se ordena por offset de Kafka
+    assert sql.count("RECORD_METADATA:offset::NUMBER DESC") == 4
+    for particion in sql.split("PARTITION BY")[1:]:
+        clave = particion.split("ORDER BY")[0]
+        assert "after:" not in clave.replace("COALESCE(r.RECORD_CONTENT:after:", "")   # todo after va dentro de COALESCE con before
+        assert clave.count("COALESCE(") == clave.count(":before:")

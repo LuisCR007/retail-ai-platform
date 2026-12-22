@@ -80,6 +80,9 @@ def main(argv=None):
         sys.exit("Falta la variable DATABASE_URL.")
     filas = calcular(leer(url), dt.datetime.now(dt.timezone.utc))
     campos = ["cliente", "recencia_dias", "frecuencia", "monto", "r", "f", "m", "segmento"]
+    for ruta in (a.csv, a.json):   # marketing/salida/ esta ignorado por git: no existe en un checkout limpio
+        if ruta:
+            os.makedirs(os.path.dirname(os.path.abspath(ruta)), exist_ok=True)
     destino = open(a.csv, "w", newline="", encoding="utf-8") if a.csv else sys.stdout
     w = csv.DictWriter(destino, fieldnames=campos)
     w.writeheader()

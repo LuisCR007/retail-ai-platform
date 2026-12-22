@@ -74,7 +74,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Conectores CDC (sin secretos) y RFM contra PostgreSQL
-        run: pip install pytest "psycopg[binary]==3.3.10" && python -m pytest cdc marketing automatizacion -q
+        run: pip install pytest==9.1.1 "psycopg[binary]==3.3.9" && python -m pytest cdc marketing automatizacion -q
   snowflake-terraform:
     runs-on: ubuntu-latest
     defaults: {run: {working-directory: infra/snowflake}}
