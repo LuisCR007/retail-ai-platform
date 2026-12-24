@@ -84,8 +84,28 @@ jobs:
         with: {terraform_version: "1.17.3"}
       # Solo formato y validacion: sin backend, sin credenciales, sin plan ni apply.
       - run: terraform fmt -check -recursive && terraform init -backend=false -input=false && terraform validate
+  asistente-python:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.12-alpine
+        env: {POSTGRES_PASSWORD: solo-ci}
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 20
+    env: {PRUEBAS_DATABASE_URL: "postgresql://postgres:solo-ci@127.0.0.1:5432/postgres"}
+    defaults: {run: {working-directory: asistente}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Python 3.12 y dependencias fijadas
+        run: |
+          python3 -c "import sys; assert sys.version_info[:2] == (3, 12), sys.version"
+          python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
+      - name: Lint y pruebas (PostgreSQL real, servicios simulados, sin llamadas pagadas)
+        run: .venv/bin/ruff check . --exclude .venv && .venv/bin/python -m pytest -q
+      - name: Evaluacion (falla bajo umbral)
+        run: .venv/bin/python evaluar.py --bd "$PRUEBAS_DATABASE_URL" --esquema eval_ci
   cascada:
-    needs: [buscador-rust, pedidos-dotnet, web-angular, web-e2e, automatizacion-y-bi, cdc-marketing, snowflake-terraform]
+    needs: [buscador-rust, pedidos-dotnet, web-angular, web-e2e, automatizacion-y-bi, cdc-marketing, snowflake-terraform, asistente-python]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     env:
@@ -94,7 +114,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Imagenes
-        run: for s in buscador pedidos web; do docker build -q -t tienda-$s:ci -f $s/Dockerfile .; done
+        run: for s in buscador pedidos web asistente; do docker build -q -t tienda-$s:ci -f $s/Dockerfile .; done
       - name: Sin CVE criticas (Trivy) - buscador
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with: {image-ref: "tienda-buscador:ci", severity: CRITICAL, exit-code: "1", ignore-unfixed: true}
@@ -104,11 +124,27 @@ jobs:
       - name: Sin CVE criticas (Trivy) - web
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with: {image-ref: "tienda-web:ci", severity: CRITICAL, exit-code: "1", ignore-unfixed: true}
+      - name: Sin CVE criticas (Trivy) - asistente
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with: {image-ref: "tienda-asistente:ci", severity: CRITICAL, exit-code: "1", ignore-unfixed: true}
+      # SBOM SPDX por imagen, subido como artefacto del workflow (un artefacto por servicio).
+      - name: SBOM buscador
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with: {image: "tienda-buscador:ci", format: spdx-json, output-file: sbom-buscador.spdx.json, artifact-name: sbom-buscador.spdx.json}
+      - name: SBOM pedidos
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with: {image: "tienda-pedidos:ci", format: spdx-json, output-file: sbom-pedidos.spdx.json, artifact-name: sbom-pedidos.spdx.json}
+      - name: SBOM web
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with: {image: "tienda-web:ci", format: spdx-json, output-file: sbom-web.spdx.json, artifact-name: sbom-web.spdx.json}
+      - name: SBOM asistente
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with: {image: "tienda-asistente:ci", format: spdx-json, output-file: sbom-asistente.spdx.json, artifact-name: sbom-asistente.spdx.json}
       - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
         with: {cluster_name: tienda}
       - name: PostgreSQL
         run: |
-          for s in buscador pedidos web; do kind load docker-image tienda-$s:ci --name tienda; done
+          for s in buscador pedidos web asistente; do kind load docker-image tienda-$s:ci --name tienda; done
           kubectl create namespace infra
           kubectl -n infra create secret generic postgres --from-literal=password="$(openssl rand -hex 16)"
           kubectl -n infra apply -f k8s/postgres.yaml
@@ -117,6 +153,14 @@ jobs:
         run: bash scripts/desplegar.sh dev "$VERSION" "$([ "$FALLO" = dev ] && echo true || echo false)"
       - name: test
         run: bash scripts/desplegar.sh test "$VERSION" "$([ "$FALLO" = test ] && echo true || echo false)"
+      - name: Carga de clientes simultaneos (k6, gate antes de prod)
+        env: {VUS: "20", DURACION: "30s"}
+        run: |
+          kubectl -n test port-forward svc/web 18999:80 >/dev/null 2>&1 & pf=$!
+          trap 'kill $pf 2>/dev/null || true' EXIT
+          sleep 3
+          docker run --rm --network host -v "$PWD/carga:/carga:ro" grafana/k6:2.4.0 run \
+            -e BASE=http://127.0.0.1:18999 -e VUS="$VUS" -e DURACION="$DURACION" /carga/tienda.js
       - name: prod
         run: bash scripts/desplegar.sh prod "$VERSION" "$([ "$FALLO" = prod ] && echo true || echo false)"
       - name: Estado final por ambiente
@@ -125,4 +169,4 @@ jobs:
           for ns in dev test prod; do echo "$ns -> $(kubectl -n $ns get deploy/web -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="APP_VERSION")].value}' 2>/dev/null)"; done | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Diagnostico si algo fallo
         if: failure()
-        run: kubectl get pods -A; for ns in dev test prod; do for a in buscador pedidos web; do kubectl -n $ns logs deploy/$a --tail=15 2>/dev/null || true; done; done
+        run: kubectl get pods -A; for ns in dev test prod; do for a in buscador pedidos web asistente; do kubectl -n $ns logs deploy/$a --tail=15 2>/dev/null || true; done; done

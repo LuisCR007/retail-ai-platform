@@ -1,5 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+import { Asesor, Producto } from './asesor';
 
 interface Resultado { sku: string; nombre: string; precio: number; }
 interface LineaAsiento { cuenta: string; glosa: string; debe: number; haber: number; }
@@ -7,7 +8,7 @@ interface Cotizacion { valorVenta: number; igv: number; total: number; asiento: 
 
 @Component({
   selector: 'app-root',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, Asesor],
   template: `
     <header><h1>Ferretería</h1><p>Busca como escribes: con o sin tildes, con errores de tipeo.</p></header>
     <main>
@@ -43,7 +44,8 @@ interface Cotizacion { valorVenta: number; igv: number; total: number; asiento: 
         }
         @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
       </aside>
-    </main>`,
+    </main>
+    <app-asesor (canasta)="agregarVarios($event)" />`,
 })
 export class App {
   consulta = signal('');
@@ -74,6 +76,14 @@ export class App {
   agregar(p: Resultado) {
     const l = this.carrito().find(x => x.producto.sku === p.sku);
     this.carrito.set(l ? this.carrito().map(x => x === l ? { ...x, cantidad: x.cantidad + 1 } : x) : [...this.carrito(), { producto: p, cantidad: 1 }]);
+    this.cotizar();
+  }
+
+  agregarVarios(ps: Producto[]) {
+    for (const p of ps) {
+      const l = this.carrito().find(x => x.producto.sku === p.sku);
+      this.carrito.set(l ? this.carrito().map(x => x === l ? { ...x, cantidad: x.cantidad + 1 } : x) : [...this.carrito(), { producto: p, cantidad: 1 }]);
+    }
     this.cotizar();
   }
 

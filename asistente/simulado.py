@@ -1,0 +1,43 @@
+"""Buscador y pedidos simulados con httpx.MockTransport sobre el catalogo y las recomendaciones reales del repo.
+Sirve a pruebas y a evaluar.py sin levantar servicios. NO es el BM25 de Rust: aqui cuenta terminos en comun (sin correccion de tipeo)."""
+import json
+import pathlib
+import re
+
+import httpx
+
+import grafo
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+IGV = 0.18
+
+
+def crear(stock_cero=(), catalogo=None, recomendaciones=None):
+    """stock_cero: SKUs sin stock en cualquier tienda."""
+    catalogo = catalogo or json.loads((RAIZ / "catalogo" / "catalogo.json").read_text(encoding="utf-8"))
+    recs = recomendaciones or json.loads((RAIZ / "recomendador" / "recomendaciones.json").read_text(encoding="utf-8"))
+    por_sku = {p["sku"]: p for p in catalogo}
+    indice = [(p, set(re.findall(r"\w+", grafo.normalizar(f"{p['nombre']} {p['categoria']} {p['descripcion']}")))) for p in catalogo]
+
+    def manejar(r: httpx.Request):
+        ruta, q = r.url.path, dict(r.url.params)
+        if ruta == "/buscar":
+            consulta = set(re.findall(r"\w+", grafo.normalizar(q["q"])))
+            ranking = sorted(((len(consulta & t), p) for p, t in indice), key=lambda x: (-x[0], x[1]["sku"]))
+            res = [{"sku": p["sku"], "nombre": p["nombre"], "precio": p["precio"], "puntaje": float(n)} for n, p in ranking if n > 0]
+            return httpx.Response(200, json={"corregida": None, "resultados": res[: int(q.get("n", 5))], "ms": 0.1})
+        if ruta.startswith("/recomendaciones/"):
+            lista = recs.get(ruta.rsplit("/", 1)[1])
+            return httpx.Response(404) if lista is None else httpx.Response(200, json=[por_sku[x["sku"]] for x in lista[:5] if x["sku"] in por_sku])
+        if ruta == "/stock":
+            sku = q["sku"]
+            if sku not in por_sku:
+                return httpx.Response(404)
+            return httpx.Response(200, json={"tienda": q["tienda"], "sku": sku, "disponible": 0 if sku in stock_cero else 20 + sum(map(ord, sku)) % 40})
+        if ruta == "/cotizaciones":
+            items = json.loads(r.content)["items"]
+            total = round(sum(por_sku[i["sku"]]["precio"] * i["cantidad"] for i in items), 2)
+            return httpx.Response(200, json={"total": total, "valorVenta": round(total / (1 + IGV), 2), "igv": round(total - total / (1 + IGV), 2)})
+        return httpx.Response(404)
+
+    return httpx.MockTransport(manejar)

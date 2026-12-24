@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Despliega la candidata de los 3 servicios en un namespace, prueba como lo haria un cliente y, si falla, rollback verificado.
+# Despliega la candidata de los 4 servicios en un namespace, prueba como lo haria un cliente y, si falla, rollback verificado.
 # Uso: bash scripts/desplegar.sh <namespace> <version> <simular_fallo:true|false>
 set -euo pipefail
 ns=$1; version=$2; simular=${3:-false}
-apps=(buscador pedidos web)
+apps=(buscador pedidos web asistente)
 puerto=$((18000 + RANDOM % 1000))
 
 version_de() { kubectl -n "$ns" get deploy/"$1" -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="APP_VERSION")].value}'; }
@@ -21,13 +21,21 @@ probar() {   # todo pasa por la tienda (nginx), como un cliente: buscar con erro
   curl -fs -H 'Content-Type: application/json' -d '{"items":[{"sku":"FER-00001","cantidad":1}]}' "$u/cotizaciones" -o c.json || return 1
   jq -c '{total, valorVenta, igv}' c.json
   jq -e '.total == 117.9 and .valorVenta == 99.92 and .igv == 17.98 and ([.asiento[].debe] | add) == ([.asiento[].haber] | add)' c.json >/dev/null || return 1
-  curl -fs "$u/balance" | jq -e '.cuadra' >/dev/null   # lee PostgreSQL: la base del ambiente responde y el libro cuadra
+  curl -fs "$u/balance" | jq -e '.cuadra' >/dev/null || return 1   # lee PostgreSQL: la base del ambiente responde y el libro cuadra
+  # Asistente (sin LLM: plantillas): una pregunta de politicas con cita y una de canasta con descuento de la tabla (tope 10 %)
+  curl -fs -H 'Content-Type: application/json' -d '{"mensaje":"¿Cuántos meses de garantía tiene un taladro?"}' "$u/asistente" -o a.json || return 1
+  jq -e '.fuentes[0].documento == "garantia.md" and (.respuesta | contains("24 meses"))' a.json >/dev/null || return 1
+  curl -fs -H 'Content-Type: application/json' -d '{"mensaje":"Quiero un taladro percutor, ¿qué oferta de canasta tienen?"}' "$u/asistente" -o o.json || return 1
+  jq -c '.oferta | {total, descuento_pct, total_final}' o.json
+  jq -e '.oferta | (.productos | length) >= 2 and .descuento_pct > 0 and .descuento_pct <= 10 and ((.total - .descuento - .total_final) | fabs) < 0.011' o.json >/dev/null
 }
 
 kubectl create namespace "$ns" --dry-run=client -o yaml | kubectl apply -f - >/dev/null
 if ! kubectl -n "$ns" get deploy/web >/dev/null 2>&1; then
   clave=$(kubectl -n infra get secret postgres -o jsonpath='{.data.password}' | base64 -d)
-  kubectl -n infra exec deploy/postgres -- psql -U postgres -qc "CREATE DATABASE pedidos_$ns"
+  kubectl -n infra exec deploy/postgres -- psql -U postgres -qc "CREATE DATABASE pedidos_$ns" -c "CREATE DATABASE asistente_$ns"
+  kubectl -n "$ns" create secret generic asistente-bd \
+    --from-literal=conexion="postgresql://postgres:$clave@postgres.infra.svc.cluster.local/asistente_$ns"
   kubectl -n "$ns" create secret generic pedidos-bd \
     --from-literal=conexion="Host=postgres.infra.svc.cluster.local;Database=pedidos_$ns;Username=postgres;Password=$clave"
   kubectl -n "$ns" apply -f k8s/apps.yaml
@@ -48,7 +56,7 @@ ok=true
 for a in "${apps[@]}"; do kubectl -n "$ns" rollout status deploy/"$a" --timeout=240s || ok=false; done
 if $ok && probar "$version"; then echo "[$ns] OK: $version en servicio"; exit 0; fi
 
-echo "::error::[$ns] la version $version fallo; rollback automatico de los 3 servicios a $previa"
+echo "::error::[$ns] la version $version fallo; rollback automatico de los 4 servicios a $previa"
 kubectl -n "$ns" get pods; kubectl -n "$ns" get events --sort-by=.lastTimestamp | tail -6
 for a in "${apps[@]}"; do kubectl -n "$ns" rollout undo deploy/"$a"; done
 for a in "${apps[@]}"; do kubectl -n "$ns" rollout status deploy/"$a" --timeout=240s; done

@@ -53,6 +53,19 @@ Consulta `GET http://127.0.0.1:8080/recomendaciones/FER-00001`. El buscador carg
 - **RFM y marketing** (`marketing/rfm.py`): `DATABASE_URL=postgresql://... python marketing/rfm.py --csv rfm.csv --json marketing/salida/segmentos.json` (recencia, frecuencia, monto → segmento: campeón, leal, reciente, en riesgo, dormido, regular). El flujo n8n de postventa lee ese JSON y elige el mensaje según el segmento (el webhook de pedido creado debe incluir `cliente`). Requiere `pip install "psycopg[binary]==3.3.9"`. Prueba: `python -m pytest marketing`.
 - **Normas** (`docs/NORMAS.md`): práctica → norma → evidencia, sin certificaciones.
 
+## Asistente de ventas (`asistente/`)
+
+`POST /asistente` `{mensaje, tienda?, cliente?}` → `{respuesta, agentes, fuentes, productos, oferta?, traza_id}` (FastAPI + LangGraph + PostgreSQL).
+Un enrutador manda la consulta a **catálogo** (buscador), **ofertas** (recomendaciones con stock → cotización → descuento de la tabla `regla_descuento`, tope 10 %) y/o **políticas** (búsqueda de texto completo en español sobre `asistente/conocimiento/*.md`, con cita) y un redactor arma la respuesta.
+Precios, stock, totales y descuentos salen solo de los servicios y de la tabla: el LLM (opcional, `ANTHROPIC_API_KEY`, modelo `claude-haiku-5-5`) solo redacta, y si cita un monto que no está en los datos se usa la plantilla. Sin clave todo funciona con reglas y plantillas. Si no hay evidencia, dice que no sabe y ofrece pasar a una persona.
+
+```bash
+cd asistente && py -3.12 -m venv .venv && .venv/Scripts/pip install -r requirements-dev.txt   # en Linux: .venv/bin/pip
+.venv/Scripts/python -m pytest -q                        # PostgreSQL local en 127.0.0.1:55432 (o PRUEBAS_DATABASE_URL); servicios simulados
+.venv/Scripts/python evaluar.py --bd postgresql://postgres@127.0.0.1:55432/postgres --esquema eval_local   # evaluacion.json (36 preguntas); exit 1 bajo umbral
+```
+Carga de clientes simultáneos: `k6 run -e BASE=http://127.0.0.1:8080 -e VUS=50 carga/tienda.js` (ver `carga/capacidad.md`). SBOM SPDX por imagen: artefactos del job `cascada`. Amenazas: `docs/AMENAZAS.md`.
+
 ## Despliegue
 `.github/workflows/cascada.yml`: pruebas de los 3 servicios → imágenes sin CVE críticas (Trivy) → Kubernetes (kind) dev → test → prod.
 En cada ambiente se prueba como un cliente (buscar con error de tipeo, cotizar, leer el balance) y, si falla, **rollback automático verificado**.

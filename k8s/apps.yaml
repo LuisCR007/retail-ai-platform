@@ -72,3 +72,31 @@ metadata: {name: web}
 spec:
   selector: {app: web}
   ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: asistente}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: asistente}}
+  template:
+    metadata: {labels: {app: asistente}}
+    spec:
+      containers:
+        - name: asistente
+          image: tienda-asistente:ci
+          imagePullPolicy: Never
+          env:
+            - {name: ASISTENTE_BD, valueFrom: {secretKeyRef: {name: asistente-bd, key: conexion}}}
+            - {name: BUSCADOR_URL, value: "http://buscador"}
+            - {name: PEDIDOS_URL, value: "http://pedidos"}
+          resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {memory: 384Mi}}
+          readinessProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 3, failureThreshold: 20}
+          securityContext: {runAsNonRoot: true, allowPrivilegeEscalation: false}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: asistente}
+spec:
+  selector: {app: asistente}
+  ports: [{port: 80, targetPort: 8080}]
