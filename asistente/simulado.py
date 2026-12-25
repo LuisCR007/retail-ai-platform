@@ -11,6 +11,7 @@ import grafo
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 IGV = 0.18
+REGLAS_PEDIDOS = [(5, 10), (4, 8), (3, 5), (2, 3)]  # copia de Contabilidad.cs (pedidos es la fuente unica): solo para imitar su respuesta
 
 
 VACIAS = {"de", "del", "un", "una", "unos", "el", "la", "los", "las", "y", "en", "con", "para", "por", "que", "a", "me", "mi", "tu", "su", "lo",
@@ -44,10 +45,15 @@ def crear(stock_cero=(), catalogo=None, recomendaciones=None):
             if sku not in por_sku:
                 return httpx.Response(404)
             return httpx.Response(200, json={"tienda": q["tienda"], "sku": sku, "disponible": 0 if sku in stock_cero else 20 + sum(map(ord, sku)) % 40})
-        if ruta == "/cotizaciones":
+        if ruta == "/cotizaciones":  # mismo contrato que pedidos: precio unitario ya rebajado, totalLista, descuentoPct y total con descuento
             items = json.loads(r.content)["items"]
-            total = round(sum(por_sku[i["sku"]]["precio"] * i["cantidad"] for i in items), 2)
-            return httpx.Response(200, json={"total": total, "valorVenta": round(total / (1 + IGV), 2), "igv": round(total - total / (1 + IGV), 2)})
+            pct = next((p for n, p in REGLAS_PEDIDOS if len({i["sku"] for i in items}) >= n), 0)
+            lista = round(sum(por_sku[i["sku"]]["precio"] * i["cantidad"] for i in items), 2)
+            lineas = [{"sku": i["sku"], "cantidad": i["cantidad"], "precioUnitario": round(por_sku[i["sku"]]["precio"] * (1 - pct / 100) + 1e-9, 2)}
+                      for i in items]
+            total = round(sum(x["precioUnitario"] * x["cantidad"] for x in lineas), 2)
+            return httpx.Response(200, json={"lineas": lineas, "total": total, "totalLista": lista, "descuentoPct": pct,
+                                             "valorVenta": round(total / (1 + IGV), 2), "igv": round(total - total / (1 + IGV), 2)})
         return httpx.Response(404)
 
     return httpx.MockTransport(manejar)

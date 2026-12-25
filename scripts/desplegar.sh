@@ -22,12 +22,12 @@ probar() {   # todo pasa por la tienda (nginx), como un cliente: buscar con erro
   jq -c '{total, valorVenta, igv}' c.json
   jq -e '.total == 117.9 and .valorVenta == 99.92 and .igv == 17.98 and ([.asiento[].debe] | add) == ([.asiento[].haber] | add)' c.json >/dev/null || return 1
   curl -fs "$u/balance" | jq -e '.cuadra' >/dev/null || return 1   # lee PostgreSQL: la base del ambiente responde y el libro cuadra
-  # Asistente (sin LLM: plantillas): una pregunta de politicas con cita y una de canasta con descuento de la tabla (tope 10 %)
+  # Asistente (sin LLM: plantillas): una pregunta de politicas con cita y una de canasta con el descuento que calcula pedidos (tope 10 %)
   curl -fs -H 'Content-Type: application/json' -d '{"mensaje":"¿Cuántos meses de garantía tiene un taladro?"}' "$u/asistente" -o a.json || return 1
   jq -e '.fuentes[0].documento == "garantia.md" and (.respuesta | contains("24 meses"))' a.json >/dev/null || return 1
   curl -fs -H 'Content-Type: application/json' -d '{"mensaje":"Quiero un taladro percutor, ¿qué oferta de canasta tienen?"}' "$u/asistente" -o o.json || return 1
-  jq -c '.oferta | {total, descuento_pct, total_final}' o.json
-  jq -e '.oferta | (.productos | length) >= 2 and .descuento_pct > 0 and .descuento_pct <= 10 and ((.total - .descuento - .total_final) | fabs) < 0.011' o.json >/dev/null
+  jq -c '.oferta | {total_lista, descuento_pct, total_final}' o.json
+  jq -e '.oferta | (.productos | length) >= 2 and .descuento_pct > 0 and .descuento_pct <= 10 and ((.total_lista - .descuento - .total_final) | fabs) < 0.011 and .total_final < .total_lista' o.json >/dev/null
 }
 
 kubectl create namespace "$ns" --dry-run=client -o yaml | kubectl apply -f - >/dev/null
@@ -57,7 +57,11 @@ for a in "${apps[@]}"; do kubectl -n "$ns" rollout status deploy/"$a" --timeout=
 if $ok && probar "$version"; then echo "[$ns] OK: $version en servicio"; exit 0; fi
 
 echo "::error::[$ns] la version $version fallo; rollback automatico de los 4 servicios a $previa"
-kubectl -n "$ns" get pods; kubectl -n "$ns" get events --sort-by=.lastTimestamp | tail -6
+# diagnostico: si la API de Kubernetes tropieza un momento, no debe impedir el rollback (set -e + pipefail)
+kubectl -n "$ns" get pods || true; kubectl -n "$ns" get events --sort-by=.lastTimestamp | tail -6 || true
+# Limite: todas las versiones usan la misma imagen local tienda-*:ci (imagePullPolicy: Never), asi que "rollout undo" restaura la
+# configuracion de la plantilla (APP_VERSION, IGV_TASA...) pero NO el codigo: una imagen rota seguiria rota. Para revertir codigo haria falta
+# etiquetar cada imagen con su version y usar "kubectl set image" (no se hizo: no se pudo probar con kind).
 for a in "${apps[@]}"; do kubectl -n "$ns" rollout undo deploy/"$a"; done
 for a in "${apps[@]}"; do kubectl -n "$ns" rollout status deploy/"$a" --timeout=240s; done
 probar "$previa" && echo "[$ns] rollback verificado: responde $previa, cobra bien y el libro cuadra"

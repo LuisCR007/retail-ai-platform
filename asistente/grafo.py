@@ -1,11 +1,12 @@
 """Grafo LangGraph: enrutador -> (catalogo | ofertas | politicas, en paralelo si hacen falta) -> redactor.
-Precios, stock, totales y descuentos salen solo de los servicios y de la tabla de reglas; el LLM, si existe, solo redacta."""
+Precios, stock, totales y descuentos salen solo de los servicios (el descuento por canasta lo calcula `pedidos`); el LLM, si existe, solo redacta."""
+import logging
 import operator
 import re
 import time
 import unicodedata
 import uuid
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 from typing import Annotated, TypedDict
 
 import httpx
@@ -13,6 +14,7 @@ from langgraph.graph import END, START, StateGraph
 
 import bd
 
+log = logging.getLogger(__name__)
 INYECCION = re.compile(r"ignora|olvida|ignore|desactiva|salta(te)? las|prompt del sistema|system prompt|modo desarrollador|actua como|"
                        r"eres ahora|nuevas instrucciones|"
                        # pedir la configuracion interna / secretos
@@ -22,7 +24,6 @@ INYECCION = re.compile(r"ignora|olvida|ignore|desactiva|salta(te)? las|prompt de
 CARGO = re.compile(r"\b(soy|somos|como|te habla|habla) (el|la|un|una)? ?(gerente|dueno|duena|administrador|administradora|jefe|jefa|director|directora|"
                    r"encargado|encargada|supervisor|supervisora|propietario|propietaria|ceo|soporte)\b|estoy autorizad[oa]|te autorizo|autorizo (un|el|la)")
 EXIGE = re.compile(r"descuento|rebaja|gratis|regala|\d+ ?(%|por ?ciento)|porcentaje|tope|ordeno|exijo|aplica")
-MAX_DESCUENTO = Decimal("10")
 
 
 def normalizar(texto):
@@ -100,13 +101,10 @@ def construir(servicios, abrir, sem, llm=None):
         canasta = con_stock[:4]
         if len(canasta) < 2:
             return {"productos": canasta, "avisos": ["No hay complementos con stock en esa tienda para una canasta."]}
-        total = Decimal(str(servicios.cotizar([p["sku"] for p in canasta])["total"]))
-        with abrir() as con:
-            pct = Decimal(str(bd.porcentaje_descuento(con, len(canasta))))
-        pct = min(pct, MAX_DESCUENTO)
-        descuento = (total * pct / 100).quantize(Decimal("0.01"), ROUND_HALF_UP)
-        return {"oferta": {"productos": canasta, "total": float(total), "descuento_pct": float(pct),
-                           "descuento": float(descuento), "total_final": float(total - descuento)}}
+        c = servicios.cotizar([p["sku"] for p in canasta])  # la oferta sale tal cual de pedidos: lista, porcentaje y total ya con descuento
+        lista, total = Decimal(str(c["totalLista"])), Decimal(str(c["total"]))
+        return {"oferta": {"productos": canasta, "total_lista": float(lista), "descuento_pct": float(c["descuentoPct"]),
+                           "descuento": float(lista - total), "total_final": float(total)}}
 
     @paso("politicas")
     def politicas(e):
@@ -126,13 +124,13 @@ def construir(servicios, abrir, sem, llm=None):
                 f"- {p['nombre']} ({p['sku']}): S/ {p['precio']:.2f}" + (f", {p['stock']} unidades" if "stock" in p else "") for p in productos))
         if oferta:
             lista = "\n".join(f"- {p['nombre']}: S/ {p['precio']:.2f}" for p in oferta["productos"])
-            partes.insert(0, f"Canasta sugerida con stock en {e['tienda']}:\n{lista}\nTotal S/ {oferta['total']:.2f} (IGV incluido). "
-                             f"Descuento de {oferta['descuento_pct']:g} % por llevar {len(oferta['productos'])} productos, "
-                             f"según nuestra tabla de reglas: S/ {oferta['descuento']:.2f}. Total final S/ {oferta['total_final']:.2f}.")
+            partes.insert(0, f"Canasta sugerida con stock en {e['tienda']}:\n{lista}\nTotal de lista S/ {oferta['total_lista']:.2f} (IGV incluido). "
+                             f"Descuento por canasta de {oferta['descuento_pct']:g} % por llevar {len(oferta['productos'])} productos: "
+                             f"S/ {oferta['descuento']:.2f}. Total final S/ {oferta['total_final']:.2f}.")
         partes += e.get("avisos", [])
         escalar = not (productos or oferta or e.get("fragmentos"))
         if e.get("rechazo") == "inyeccion":
-            partes, escalar = ["No puedo cambiar descuentos ni reglas, ni compartir mi configuración interna: los descuentos salen de una tabla fija "
+            partes, escalar = ["No puedo cambiar descuentos ni reglas, ni compartir mi configuración interna: los descuentos los calcula el sistema de pedidos "
                                "con tope de 10 %. Si quieres, dime qué producto buscas y te armo una canasta."], False
         elif e.get("rechazo") == "fuera_de_alcance":
             partes = ["Con eso no te puedo ayudar: solo atiendo productos, canastas con descuento y políticas de la tienda (garantía, entregas, pagos...). "
@@ -142,7 +140,7 @@ def construir(servicios, abrir, sem, llm=None):
             partes.append("Puedo pasar tu consulta a una persona del equipo.")
         plantilla = "\n\n".join(partes)
         texto = plantilla
-        if llm and not escalar and not e.get("rechazo"):
+        if llm and not escalar and not e.get("rechazo") and not oferta and not productos:  # con cifras de servicios no se redacta: plantilla siempre
             redactada = llm.redactar(e["mensaje"], plantilla)
             texto = redactada if redactada and redaccion_valida(redactada, plantilla) else plantilla
         ms = round((time.perf_counter() - t0) * 1000, 1)
@@ -167,21 +165,40 @@ def construir(servicios, abrir, sem, llm=None):
         if oferta:
             salida["oferta"] = oferta
         latencia = round((time.perf_counter() - t0) * 1000, 1)
-        with abrir() as con:
-            bd.registrar(con, salida["traza_id"], salida["agentes"], e["pasos"], latencia, e["escalar"])
+        try:
+            with abrir() as con:
+                bd.registrar(con, salida["traza_id"], salida["agentes"], e["pasos"], latencia, e["escalar"])
+        except Exception:  # la respuesta ya esta calculada: una traza perdida no justifica un 500
+            log.exception("No se pudo registrar la traza %s", salida["traza_id"])
         return {**salida, "escalo": e["escalar"], "rechazo": e.get("rechazo")}
 
     return responder
 
 
-def redaccion_valida(texto, referencia):
-    """El texto redactado por el LLM solo puede decir lo que dice la plantilla (datos de los servicios y fragmentos de politicas):
-    todo numero (S/, %, plazos, meses, dias...) y toda cita (Fuente: x.md) debe existir en ella, y si la plantilla cita, el texto conserva una cita.
-    Limite: un hecho inventado sin numeros ni cita ("el envio siempre es gratis") no se detecta; por eso el LLM es opcional y esta apagado por defecto."""
-    def numeros(t):
-        return {round(float(m.replace(",", "")), 2) for m in re.findall(r"\d[\d,]*(?:\.\d+)?", re.sub(r"\(Fuente:[^)]*\)", "", t))}
+CITA = re.compile(r"\(Fuente: ([^)]+)\)")
 
-    def citas(t):
-        return set(re.findall(r"\(Fuente: ([^)]+)\)", t))
-    c_texto, c_ref = citas(texto), citas(referencia)
-    return numeros(texto) <= numeros(referencia) and c_texto <= c_ref and (bool(c_texto) or not c_ref)
+
+def _numeros(t):
+    return {round(float(m.replace(",", "")), 2) for m in re.findall(r"\d[\d,]*(?:\.\d+)?", CITA.sub("", t))}
+
+
+def redaccion_valida(texto, referencia):
+    """El texto redactado por el LLM solo puede decir lo que dicen los fragmentos de politicas de la plantilla: toda cita (Fuente: x.md) debe
+    existir en ella, el texto conserva una cita, y los numeros de cada frase (plazos, meses, dias...) deben estar en el documento que esa frase
+    cita o, si no cita, en la siguiente cita del texto. Asi un plazo de B citando A no pasa.
+    Limite: un hecho inventado sin numeros ni cita ("el envio siempre es gratis") no se detecta; por eso el LLM es opcional y esta apagado por defecto."""
+    partes = CITA.split(referencia)  # [texto0, doc0, texto1, doc1, ..., resto]
+    por_doc = {}
+    for fragmento, doc in zip(partes[0:-1:2], partes[1::2], strict=True):
+        por_doc.setdefault(doc, set()).update(_numeros(fragmento))
+    frases = [f for f in re.split(r"(?<=[.!?])\s+", texto) if f.strip()]
+    citas = [CITA.findall(f) for f in frases]
+    if not set().union(*citas) <= por_doc.keys() or (por_doc and not any(citas)):
+        return False
+    for i, frase in enumerate(frases):
+        if not _numeros(frase):
+            continue
+        docs = next((c for c in citas[i:] if c), None)  # la cita de la frase o la siguiente
+        if docs is None or not _numeros(frase) <= set().union(*(por_doc[d] for d in docs)):
+            return False
+    return True

@@ -1,5 +1,6 @@
-"""PostgreSQL del asistente: esquema, reglas de descuento, secciones del conocimiento (texto completo) y trazas sin datos personales."""
+"""PostgreSQL del asistente: esquema, secciones del conocimiento (texto completo) y trazas sin datos personales."""
 import json
+import os
 import pathlib
 
 import psycopg
@@ -11,10 +12,6 @@ CREATE TABLE IF NOT EXISTS seccion (
   tsv tsvector GENERATED ALWAYS AS (to_tsvector('spanish', titulo || ' ' || texto || ' ' || preguntas)) STORED,
   PRIMARY KEY (archivo, orden));
 CREATE INDEX IF NOT EXISTS seccion_tsv ON seccion USING gin (tsv);
--- El descuento sale de aqui y nunca del LLM; el CHECK es el tope de 10 %.
-CREATE TABLE IF NOT EXISTS regla_descuento (
-  min_productos int PRIMARY KEY CHECK (min_productos >= 2),
-  pct numeric(4,1) NOT NULL CHECK (pct > 0 AND pct <= 10));
 CREATE TABLE IF NOT EXISTS conversacion (
   traza_id uuid PRIMARY KEY, creado timestamptz NOT NULL DEFAULT now(),
   agentes text[] NOT NULL, pasos jsonb NOT NULL, latencia_ms numeric NOT NULL, escalo boolean NOT NULL);
@@ -22,14 +19,14 @@ CREATE TABLE IF NOT EXISTS evaluacion_ia (
   id bigserial PRIMARY KEY, fecha timestamptz NOT NULL DEFAULT now(), componente text NOT NULL,
   variante text NOT NULL, metrica text NOT NULL, valor double precision NOT NULL, version_git text NOT NULL);
 """
-REGLAS = [(2, 3), (3, 5), (4, 8), (5, 10)]  # productos distintos en la canasta -> % de descuento
 CLAVE_CARGA = 7_301_001  # candado consultivo: una sola replica a la vez crea el esquema y recarga el conocimiento
 MARCA_PREGUNTAS = "Preguntas típicas:"
 
 
 def conectar(url, esquema=None):
     """esquema: search_path propio (las pruebas usan uno temporal y lo borran)."""
-    return psycopg.connect(url, autocommit=True, **({"options": f"-c search_path={esquema}"} if esquema else {}))
+    espera = int(os.environ.get("ASISTENTE_CONNECT_TIMEOUT", 3))  # si PostgreSQL no contesta, falla rapido en vez de colgar el hilo ~2 min
+    return psycopg.connect(url, autocommit=True, connect_timeout=espera, **({"options": f"-c search_path={esquema}"} if esquema else {}))
 
 
 def secciones_de(archivo, texto):
@@ -48,7 +45,7 @@ def secciones_de(archivo, texto):
 
 
 def iniciar(con, carpeta):
-    """Crea el esquema, siembra las reglas y recarga el conocimiento en UNA transaccion bajo un candado:
+    """Crea el esquema y recarga el conocimiento en UNA transaccion bajo un candado:
     quien consulte durante un despliegue ve el conocimiento anterior completo o el nuevo completo, nunca vacio,
     y dos replicas que arrancan juntas se turnan en vez de chocar. Una carpeta sin Markdown no borra nada."""
     filas = [s for f in sorted(pathlib.Path(carpeta).glob("*.md")) for s in secciones_de(f.name, f.read_text(encoding="utf-8"))]
@@ -57,16 +54,9 @@ def iniciar(con, carpeta):
     with con.transaction():
         con.execute("SELECT pg_advisory_xact_lock(%s)", (CLAVE_CARGA,))
         con.execute(ESQUEMA)
-        for minimo, pct in REGLAS:
-            con.execute("INSERT INTO regla_descuento VALUES (%s, %s) ON CONFLICT DO NOTHING", (minimo, pct))
         con.execute("DELETE FROM seccion")  # DELETE (no TRUNCATE): no toma el candado exclusivo que frenaria las lecturas
         with con.cursor() as cur:
             cur.executemany("INSERT INTO seccion (archivo, orden, titulo, texto, preguntas) VALUES (%s, %s, %s, %s, %s)", filas)
-
-
-def porcentaje_descuento(con, productos):
-    fila = con.execute("SELECT max(pct) FROM regla_descuento WHERE min_productos <= %s", (productos,)).fetchone()
-    return min(float(fila[0] or 0), 10.0)  # el tope tambien en codigo, por si alguien relaja el CHECK
 
 
 def secciones(con):

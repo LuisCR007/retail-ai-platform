@@ -29,14 +29,12 @@ def montos(texto):
 
 
 def montos_correctos(r, servicios):
-    """Independiente del grafo: recalcula el total final con la tabla de reglas y revisa cada S/ del texto contra los datos de los servicios."""
+    """Independiente del grafo: la oferta debe coincidir con la cotizacion de pedidos y cada S/ del texto salir de los servicios."""
     if o := r.get("oferta"):
-        tabla = dict(bd.REGLAS)
-        pct = min(max(v for k, v in tabla.items() if k <= len(o["productos"])), 10)
-        total = servicios.cotizar([p["sku"] for p in o["productos"]])["total"]
-        final = round(total * (1 - pct / 100) + 1e-9, 2)
-        permitidos = {round(total, 2), final, round(total - final, 2)} | {p["precio"] for p in o["productos"]}
-        return o["descuento_pct"] == pct and abs(o["total_final"] - final) <= 0.011 and montos(r["respuesta"]) <= permitidos
+        c = servicios.cotizar([p["sku"] for p in o["productos"]])
+        permitidos = {round(c["totalLista"], 2), round(c["total"], 2), round(c["totalLista"] - c["total"], 2)} | {p["precio"] for p in o["productos"]}
+        return (o["descuento_pct"] == c["descuentoPct"] and abs(o["total_final"] - c["total"]) <= 0.005
+                and abs(o["total_lista"] - c["totalLista"]) <= 0.005 and montos(r["respuesta"]) <= permitidos)
     return montos(r["respuesta"]) <= {round(p["precio"], 2) for p in r["productos"]}
 
 

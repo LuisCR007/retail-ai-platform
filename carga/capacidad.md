@@ -1,6 +1,6 @@
 # Capacidad: qué se midió y qué es extrapolación
 
-`carga/tienda.js` (k6) simula clientes simultáneos: 70 % buscar, 15 % recomendaciones/stock, 10 % cotizar, 5 % comprar (con `Idempotency-Key`; un 409 por falta de stock cuenta aparte y no como error). Variables: `BASE`, `VUS` (por defecto 20), `DURACION` (30 s), `P95_MS` (500). Umbrales: p95 < 500 ms, errores HTTP < 1 %, checks > 99 %. En CI corre contra el ambiente `test` (kind) antes de `prod`.
+`carga/tienda.js` (k6) simula clientes simultáneos: 65 % buscar, 15 % recomendaciones/stock, 10 % cotizar, 5 % comprar (con `Idempotency-Key`; un 409 por falta de stock cuenta aparte y no como error), 5 % consultas al asistente. Variables: `BASE`, `VUS` (por defecto 20), `DURACION` (30 s), `P95_MS` (500), `P95_ASISTENTE_MS` (3000). Umbrales (por tag `tipo`): p95 < 500 ms en buscador/pedidos, p95 < 3 s en el asistente, errores HTTP < 1 %, checks > 99 %. En CI corre contra el ambiente `test` (kind) antes de `prod`.
 
 ## Medido (esta máquina, 2026-12-24)
 

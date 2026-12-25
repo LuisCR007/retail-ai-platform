@@ -77,7 +77,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata: {name: asistente}
 spec:
-  replicas: 2
+  replicas: 1  # kind en el runner de CI (7 GB): con 2 replicas por ambiente el modelo local (~768Mi por pod) no cabe junto al resto
   selector: {matchLabels: {app: asistente}}
   template:
     metadata: {labels: {app: asistente}}
@@ -92,7 +92,11 @@ spec:
             - {name: PEDIDOS_URL, value: "http://pedidos"}
           # El modelo semantico (ONNX + indice en memoria) pesa ~0.7 GB medido en Windows; 1Gi de limite deja margen. Arranca en 30-60 s: de ahi el umbral de la sonda.
           resources: {requests: {cpu: 200m, memory: 768Mi}, limits: {memory: 1Gi}}
-          readinessProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 3, failureThreshold: 60}
+          # startupProbe: hasta 60 x 3 s = 180 s para cargar el modelo. Despues, readiness saca al pod del servicio rapido y liveness lo reinicia
+          # si /health sigue en 503 unos 2 minutos (12 x 10 s; p. ej. la tabla `seccion` quedo vacia). No cura una base que desaparecio.
+          startupProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 3, failureThreshold: 60}
+          readinessProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 3}
+          livenessProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 10, failureThreshold: 12}
           securityContext: {runAsNonRoot: true, allowPrivilegeEscalation: false}
 ---
 apiVersion: v1

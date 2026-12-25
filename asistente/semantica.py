@@ -37,17 +37,23 @@ def normalizar(texto):
     return unicodedata.normalize("NFC", "".join(c for c in t if unicodedata.category(c) != "Mn" or c == "\u0303"))
 
 
+def _modelo():
+    """El candado solo protege la carga (una vez por proceso); embed corre sin candado y las peticiones no hacen cola."""
+    global _MODELO
+    if _MODELO is None:
+        with _CERROJO:
+            if _MODELO is None:
+                from fastembed import TextEmbedding
+                try:
+                    _MODELO = TextEmbedding(MODELO, local_files_only=True)
+                except Exception:
+                    _MODELO = TextEmbedding(MODELO)
+    return _MODELO
+
+
 def vectorizar(textos):
     """Matriz (n, 384) normalizada. El modelo se carga una vez por proceso: primero de la cache local (la imagen lo trae), si no, lo descarga."""
-    global _MODELO
-    with _CERROJO:
-        if _MODELO is None:
-            from fastembed import TextEmbedding
-            try:
-                _MODELO = TextEmbedding(MODELO, local_files_only=True)
-            except Exception:
-                _MODELO = TextEmbedding(MODELO)
-        v = np.array(list(_MODELO.embed([normalizar(t) for t in textos], batch_size=8)), dtype=np.float32)  # lotes chicos: con el de 256 el pico pasa de 1 GB
+    v = np.array(list(_modelo().embed([normalizar(t) for t in textos], batch_size=8)), dtype=np.float32)  # lotes chicos: con el de 256 el pico pasa de 1 GB
     return v / np.linalg.norm(v, axis=1, keepdims=True)
 
 

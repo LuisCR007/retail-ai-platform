@@ -14,6 +14,7 @@ import semantica  # noqa: E402
 import simulado  # noqa: E402
 from servicios import Servicios  # noqa: E402
 
+os.environ.setdefault("ASISTENTE_CONNECT_TIMEOUT", "20")  # en produccion son 3 s; un PC cargado con Docker tarda mas en conectar
 BD = os.environ.get("PRUEBAS_DATABASE_URL", "postgresql://postgres@127.0.0.1:55432/postgres")
 CONOCIMIENTO = pathlib.Path(__file__).resolve().parent.parent / "conocimiento"
 
