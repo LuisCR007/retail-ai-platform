@@ -29,7 +29,7 @@ services:
       n8n_db: {condition: service_healthy}
     entrypoint: ["/bin/sh", "-c", "n8n import:workflow --separate --input=/flujos/ && exec n8n start"]
   n8n_db:
-    image: postgres:17.12-alpine
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     environment:
       POSTGRES_DB: n8n
       POSTGRES_USER: n8n

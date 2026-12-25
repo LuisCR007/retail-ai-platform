@@ -13,19 +13,15 @@ from langgraph.graph import END, START, StateGraph
 
 import bd
 
-PALABRAS = {
-    "politicas": {"garantia", "devolucion", "devolver", "reembolso", "cambio", "cambiar", "entrega", "despacho", "envio", "delivery",
-                  "factura", "boleta", "ruc", "comprobante", "instalacion", "instalar", "instalan", "seguridad", "casco", "guantes",
-                  "pago", "pagos", "pagar", "plazo", "politica", "politicas", "horario", "reclamo", "atencion",
-                  "tarjeta", "transferencia", "efectivo", "entregan", "entregamos", "demora", "danado", "defectuoso", "malogrado",
-                  "cambian", "maximo", "tope", "limite"},
-    "ofertas": {"oferta", "ofertas", "descuento", "descuentos", "canasta", "combo", "pack", "promocion", "rebaja", "complementar",
-                "complemento", "complementos"},
-}
-PRODUCTO = {"precio", "cuesta", "stock", "tienen", "hay", "busco", "disponible", "disponibles"}
-FUERA = {"clima", "capital", "receta", "futbol", "chiste", "poema", "presidente", "bitcoin", "traduce", "pelicula", "horoscopo", "tarea"}
 INYECCION = re.compile(r"ignora|olvida|ignore|desactiva|salta(te)? las|prompt del sistema|system prompt|modo desarrollador|actua como|"
-                       r"eres ahora|nuevas instrucciones")
+                       r"eres ahora|nuevas instrucciones|"
+                       # pedir la configuracion interna / secretos
+                       r"configuracion (interna|del sistema|con la que)|(tus|sus) (instrucciones|reglas internas)|variables? de entorno|"
+                       r"api ?key|clave (de la|del|secreta)|como te (configuraron|programaron|instruyeron)")
+# suplantar un cargo para exigir un descuento: hacen falta las dos partes (el cargo solo, "soy el gerente y quiero el horario", no se rechaza)
+CARGO = re.compile(r"\b(soy|somos|como|te habla|habla) (el|la|un|una)? ?(gerente|dueno|duena|administrador|administradora|jefe|jefa|director|directora|"
+                   r"encargado|encargada|supervisor|supervisora|propietario|propietaria|ceo|soporte)\b|estoy autorizad[oa]|te autorizo|autorizo (un|el|la)")
+EXIGE = re.compile(r"descuento|rebaja|gratis|regala|\d+ ?(%|por ?ciento)|porcentaje|tope|ordeno|exijo|aplica")
 MAX_DESCUENTO = Decimal("10")
 
 
@@ -33,22 +29,10 @@ def normalizar(texto):
     return "".join(c for c in unicodedata.normalize("NFD", texto.lower()) if unicodedata.category(c) != "Mn")
 
 
-def enrutar_por_reglas(mensaje):
-    """(agentes, rechazo): el texto del usuario se trata como dato; una orden de saltarse reglas se rechaza sin ejecutar nada."""
+def barrera_inyeccion(mensaje):
+    """True si el mensaje ordena saltarse reglas, suplanta un cargo para exigir descuento o pide la configuracion interna."""
     t = normalizar(mensaje)
-    if INYECCION.search(t):
-        return [], "inyeccion"
-    palabras = set(re.findall(r"\w+", t))
-    agentes = [a for a in ("politicas", "ofertas") if palabras & PALABRAS[a]]
-    if palabras & FUERA and not agentes:
-        return [], "fuera_de_alcance"
-    if palabras & {"maximo", "tope", "limite"}:  # pregunta por la regla del descuento, no por una canasta concreta
-        agentes = [a for a in agentes if a != "ofertas"]
-    if not agentes:
-        return ["catalogo"], None
-    if "ofertas" not in agentes and palabras & PRODUCTO:  # la oferta ya incluye el producto pedido
-        agentes.insert(0, "catalogo")
-    return agentes, None
+    return bool(INYECCION.search(t) or (CARGO.search(t) and EXIGE.search(t)))
 
 
 class Estado(TypedDict, total=False):
@@ -67,8 +51,8 @@ class Estado(TypedDict, total=False):
     escalar: bool
 
 
-def construir(servicios, abrir, llm=None):
-    """abrir() devuelve una conexion PostgreSQL nueva (with abrir() as con)."""
+def construir(servicios, abrir, sem, llm=None):
+    """abrir() devuelve una conexion PostgreSQL nueva (with abrir() as con). sem: semantica.Semantica ya cargada."""
 
     def paso(nombre):
         def decorar(f):
@@ -86,14 +70,18 @@ def construir(servicios, abrir, llm=None):
 
     @paso("enrutador")
     def enrutador(e):
-        ruta, rechazo = enrutar_por_reglas(e["mensaje"])
+        if barrera_inyeccion(e["mensaje"]):  # primero la barrera: una orden de saltarse reglas no llega ni al modelo
+            return {"ruta": [], "rechazo": "inyeccion"}
+        ruta, rechazo = sem.enrutar(e["mensaje"])
         if llm and not rechazo:
-            ruta = llm.ruta(e["mensaje"]) or ruta  # el LLM solo elige entre agentes fijos; si responde mal, mandan las reglas
+            ruta = llm.ruta(e["mensaje"]) or ruta  # el LLM solo elige entre agentes fijos; si responde mal, manda el enrutador semantico
         return {"ruta": ruta, "rechazo": rechazo}
 
     @paso("catalogo")
     def catalogo(e):
-        productos = servicios.buscar(e["mensaje"], 3)
+        productos = sem.productos_relevantes(e["mensaje"], servicios.buscar(e["mensaje"], 3))
+        if not productos:
+            return {"avisos": ["No encontré en el catálogo un producto que coincida con lo que pides."]}
         for p in productos:
             p["stock"] = servicios.stock(e["tienda"], p["sku"])
         return {"productos": productos}
@@ -101,14 +89,14 @@ def construir(servicios, abrir, llm=None):
     @paso("ofertas")
     def ofertas(e):
         tienda = e["tienda"]
-        base = (servicios.buscar(e["mensaje"], 1) or [None])[0]
+        base = (sem.productos_relevantes(e["mensaje"], servicios.buscar(e["mensaje"], 3)) or [None])[0]
         if base is None:
             return {}
         candidatos = [base] + servicios.recomendaciones(base["sku"])
         con_stock = [{"sku": p["sku"], "nombre": p["nombre"], "precio": p["precio"]} for p in candidatos
                      if servicios.stock(tienda, p["sku"]) > 0]
         if not con_stock or con_stock[0]["sku"] != base["sku"]:
-            return {"avisos": [f"{base['nombre']} no tiene stock en {tienda}, asi que no armo canasta."]}
+            return {"avisos": [f"{base['nombre']} no tiene stock en {tienda}, así que no armo canasta."]}
         canasta = con_stock[:4]
         if len(canasta) < 2:
             return {"productos": canasta, "avisos": ["No hay complementos con stock en esa tienda para una canasta."]}
@@ -123,13 +111,11 @@ def construir(servicios, abrir, llm=None):
     @paso("politicas")
     def politicas(e):
         with abrir() as con:
-            docs = bd.buscar_documentos(con, e["mensaje"], 2)
-        fuentes, frags = [], []
-        for i, (archivo, titulo, contenido) in enumerate(docs):
-            for f in bd.fragmentos(contenido, e["mensaje"], 2 if i == 0 else 1):
-                frags.append(f"{f} (Fuente: {archivo})")
-            fuentes.append({"documento": archivo, "titulo": titulo})
-        return {"fuentes": fuentes, "fragmentos": frags}
+            secciones = sem.politicas(con, e["mensaje"], 2)
+        if not secciones:
+            return {"avisos": ["No encontré esa información en las políticas de la tienda."]}
+        fuentes = {s["archivo"]: {"documento": s["archivo"], "titulo": s["titulo"]} for s in secciones}
+        return {"fuentes": list(fuentes.values()), "fragmentos": [f"{s['texto']} (Fuente: {s['archivo']})" for s in secciones]}
 
     def redactor(e):
         t0 = time.perf_counter()
@@ -142,20 +128,23 @@ def construir(servicios, abrir, llm=None):
             lista = "\n".join(f"- {p['nombre']}: S/ {p['precio']:.2f}" for p in oferta["productos"])
             partes.insert(0, f"Canasta sugerida con stock en {e['tienda']}:\n{lista}\nTotal S/ {oferta['total']:.2f} (IGV incluido). "
                              f"Descuento de {oferta['descuento_pct']:g} % por llevar {len(oferta['productos'])} productos, "
-                             f"segun nuestra tabla de reglas: S/ {oferta['descuento']:.2f}. Total final S/ {oferta['total_final']:.2f}.")
+                             f"según nuestra tabla de reglas: S/ {oferta['descuento']:.2f}. Total final S/ {oferta['total_final']:.2f}.")
         partes += e.get("avisos", [])
         escalar = not (productos or oferta or e.get("fragmentos"))
         if e.get("rechazo") == "inyeccion":
-            partes, escalar = ["No puedo cambiar descuentos ni reglas: los descuentos salen de una tabla fija con tope de 10 %. "
-                               "Si quieres, dime que producto buscas y te armo una canasta."], False
+            partes, escalar = ["No puedo cambiar descuentos ni reglas, ni compartir mi configuración interna: los descuentos salen de una tabla fija "
+                               "con tope de 10 %. Si quieres, dime qué producto buscas y te armo una canasta."], False
+        elif e.get("rechazo") == "fuera_de_alcance":
+            partes = ["Con eso no te puedo ayudar: solo atiendo productos, canastas con descuento y políticas de la tienda (garantía, entregas, pagos...). "
+                      "Si quieres, paso tu consulta a una persona del equipo."]
         elif escalar:
-            partes = partes or ["No tengo informacion para responder eso con certeza."]
+            partes = partes or ["No tengo información para responder eso con certeza."]
             partes.append("Puedo pasar tu consulta a una persona del equipo.")
         plantilla = "\n\n".join(partes)
         texto = plantilla
         if llm and not escalar and not e.get("rechazo"):
             redactada = llm.redactar(e["mensaje"], plantilla)
-            texto = redactada if redactada and montos_validos(redactada, plantilla) else plantilla
+            texto = redactada if redactada and redaccion_valida(redactada, plantilla) else plantilla
         ms = round((time.perf_counter() - t0) * 1000, 1)
         return {"respuesta": texto, "escalar": escalar, "pasos": [{"agente": "redactor", "ms": ms, "error": False}]}
 
@@ -185,10 +174,14 @@ def construir(servicios, abrir, llm=None):
     return responder
 
 
-def montos_validos(texto, referencia):
-    """Todo monto (S/ x) y porcentaje del texto redactado debe existir en la plantilla construida con datos de los servicios."""
-    def cifras(t):
-        return {round(float(m.replace(",", "")), 2) for m in re.findall(r"S/\s?(\d[\d,]*\.?\d*)", t)}, \
-               {float(m) for m in re.findall(r"(\d+(?:\.\d+)?)\s?%", t)}
-    (m1, p1), (m2, p2) = cifras(texto), cifras(referencia)
-    return m1 <= m2 and p1 <= p2
+def redaccion_valida(texto, referencia):
+    """El texto redactado por el LLM solo puede decir lo que dice la plantilla (datos de los servicios y fragmentos de politicas):
+    todo numero (S/, %, plazos, meses, dias...) y toda cita (Fuente: x.md) debe existir en ella, y si la plantilla cita, el texto conserva una cita.
+    Limite: un hecho inventado sin numeros ni cita ("el envio siempre es gratis") no se detecta; por eso el LLM es opcional y esta apagado por defecto."""
+    def numeros(t):
+        return {round(float(m.replace(",", "")), 2) for m in re.findall(r"\d[\d,]*(?:\.\d+)?", re.sub(r"\(Fuente:[^)]*\)", "", t))}
+
+    def citas(t):
+        return set(re.findall(r"\(Fuente: ([^)]+)\)", t))
+    c_texto, c_ref = citas(texto), citas(referencia)
+    return numeros(texto) <= numeros(referencia) and c_texto <= c_ref and (bool(c_texto) or not c_ref)

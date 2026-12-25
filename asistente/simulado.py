@@ -1,5 +1,6 @@
 """Buscador y pedidos simulados con httpx.MockTransport sobre el catalogo y las recomendaciones reales del repo.
-Sirve a pruebas y a evaluar.py sin levantar servicios. NO es el BM25 de Rust: aqui cuenta terminos en comun (sin correccion de tipeo)."""
+Sirve a pruebas y a evaluar.py sin levantar servicios. NO es el BM25 de Rust: aqui cuenta terminos en comun (sin correccion de tipeo;
+sin articulos y con plural recortado)."""
 import json
 import pathlib
 import re
@@ -12,17 +13,26 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 IGV = 0.18
 
 
+VACIAS = {"de", "del", "un", "una", "unos", "el", "la", "los", "las", "y", "en", "con", "para", "por", "que", "a", "me", "mi", "tu", "su", "lo",
+          "al", "es", "si", "o", "se"}
+
+
+def tokens(texto):
+    """Palabras sin articulos ni preposiciones (el IDF del BM25 real casi las anula) y con el plural recortado ("llaves" ~ "llave")."""
+    return {re.sub(r"(es|s)$", "", w) if len(w) > 4 else w for w in re.findall(r"\w+", grafo.normalizar(texto)) if w not in VACIAS}
+
+
 def crear(stock_cero=(), catalogo=None, recomendaciones=None):
     """stock_cero: SKUs sin stock en cualquier tienda."""
     catalogo = catalogo or json.loads((RAIZ / "catalogo" / "catalogo.json").read_text(encoding="utf-8"))
     recs = recomendaciones or json.loads((RAIZ / "recomendador" / "recomendaciones.json").read_text(encoding="utf-8"))
     por_sku = {p["sku"]: p for p in catalogo}
-    indice = [(p, set(re.findall(r"\w+", grafo.normalizar(f"{p['nombre']} {p['categoria']} {p['descripcion']}")))) for p in catalogo]
+    indice = [(p, tokens(f"{p['nombre']} {p['categoria']} {p['descripcion']}")) for p in catalogo]
 
     def manejar(r: httpx.Request):
         ruta, q = r.url.path, dict(r.url.params)
         if ruta == "/buscar":
-            consulta = set(re.findall(r"\w+", grafo.normalizar(q["q"])))
+            consulta = tokens(q["q"])
             ranking = sorted(((len(consulta & t), p) for p, t in indice), key=lambda x: (-x[0], x[1]["sku"]))
             res = [{"sku": p["sku"], "nombre": p["nombre"], "precio": p["precio"], "puntaje": float(n)} for n, p in ranking if n > 0]
             return httpx.Response(200, json={"corregida": None, "resultados": res[: int(q.get("n", 5))], "ms": 0.1})

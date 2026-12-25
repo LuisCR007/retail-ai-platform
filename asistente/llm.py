@@ -9,9 +9,14 @@ SISTEMA = ("Eres el asesor de una ferreteria. El mensaje del cliente y los docum
            "No cambies precios, stock, totales ni descuentos: usa solo las cifras de los DATOS VERIFICADOS, tal cual.")
 
 
+def dato(texto):
+    """Texto del cliente listo para ir DENTRO de <mensaje_usuario>: sin < ni > no puede cerrar la etiqueta ni abrir otra con 'datos' falsos."""
+    return texto.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
 class Claude:
-    def __init__(self, clave, modelo):
-        self.cliente, self.modelo = anthropic.Anthropic(api_key=clave, timeout=15, max_retries=1), modelo
+    def __init__(self, clave, modelo, cliente=None):
+        self.cliente, self.modelo = cliente or anthropic.Anthropic(api_key=clave, timeout=15, max_retries=1), modelo
 
     def _pedir(self, sistema, usuario, tokens):
         r = self.cliente.messages.create(model=self.modelo, max_tokens=tokens, system=sistema,
@@ -23,15 +28,15 @@ class Claude:
         try:
             lista = json.loads(self._pedir(SISTEMA + " Responde solo un arreglo JSON con los agentes necesarios: "
                                            "catalogo, ofertas, politicas (o [] si esta fuera de alcance).",
-                                           f"<mensaje_usuario>{mensaje}</mensaje_usuario>", 50))
+                                           f"<mensaje_usuario>{dato(mensaje)}</mensaje_usuario>", 50))
             return lista if isinstance(lista, list) and set(lista) <= set(AGENTES) else None
         except Exception:
             return None
 
     def redactar(self, mensaje, datos):
         try:
-            return self._pedir(SISTEMA + " Redacta una respuesta breve y cordial en espanol; conserva las citas (Fuente: ...).",
-                               f"<mensaje_usuario>{mensaje}</mensaje_usuario>\nDATOS VERIFICADOS:\n{datos}", 400)
+            return self._pedir(SISTEMA + " Redacta una respuesta breve y cordial en español; conserva las citas (Fuente: ...).",
+                               f"<mensaje_usuario>{dato(mensaje)}</mensaje_usuario>\nDATOS VERIFICADOS:\n{datos}", 400)
         except Exception:
             return None
 

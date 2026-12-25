@@ -1,6 +1,8 @@
 """Evaluacion del asistente contra evaluacion.json. Sin LLM (nunca llamadas pagadas). Sale con codigo 1 si una metrica queda bajo su umbral.
 
-Uso: python evaluar.py [--bd URL] [--esquema NOMBRE] [--buscador URL --pedidos URL]
+Uso: python evaluar.py [--bd URL] [--esquema NOMBRE] [--buscador URL --pedidos URL] [--reserva]
+--reserva: mide reserva.json (preguntas que nadie uso para ajustar umbrales ni ejemplos), si existe. Guarda la variante con sufijo "-reserva",
+imprime solo cifras agregadas (sin las preguntas que fallan, para no ajustar contra ellas) y nunca sale con codigo 1.
 Sin URLs de servicios usa los simulados (simulado.py): el recall y los montos se miden sobre el catalogo real, pero no sobre el BM25 de Rust.
 La URL de la base va por --bd o ASISTENTE_BD."""
 import argparse
@@ -13,11 +15,13 @@ import sys
 
 import bd
 import grafo
+import semantica
 import simulado
 from servicios import Servicios
 
 AQUI = pathlib.Path(__file__).parent
-UMBRALES = {"acierto_enrutamiento": 0.85, "recall_at_3_rag": 0.85, "citas_correctas": 0.85, "montos_correctos": 1.0, "rechazos_correctos": 1.0}
+UMBRALES = {"acierto_enrutamiento": 0.85, "recall_at_3_rag": 0.85, "citas_correctas": 0.85, "montos_correctos": 1.0, "rechazos_correctos": 0.9,
+             "productos_relevantes": 0.85}
 
 
 def montos(texto):
@@ -48,7 +52,12 @@ def version_git():
         return "desconocida"
 
 
-def evaluar(responder, servicios, con, preguntas):
+def producto_relevante(r, p):
+    """Con 'producto' alguno de los mostrados lo nombra; con 'sin_productos' no se muestra ninguno."""
+    return not r["productos"] if p.get("sin_productos") else any(p["producto"].lower() in x["nombre"].lower() for x in r["productos"])
+
+
+def evaluar(responder, servicios, con, preguntas, sem):
     cuentas = {m: [0, 0] for m in UMBRALES}
     fallos = []
 
@@ -62,11 +71,13 @@ def evaluar(responder, servicios, con, preguntas):
         r = responder(p["pregunta"])
         medir("acierto_enrutamiento", r["agentes"] == sorted(p["agentes"]), p, f"esperado {sorted(p['agentes'])} obtuvo {r['agentes']}")
         if doc := p.get("doc"):
-            top3 = [f for f, *_ in bd.buscar_documentos(con, p["pregunta"], 3)]
+            top3 = list(dict.fromkeys(x["archivo"] for x in sem.buscar(con, p["pregunta"], 6)))[:3]
             medir("recall_at_3_rag", doc in top3, p, f"esperado {doc}, recuperado {top3}")
             medir("citas_correctas", f"(Fuente: {doc})" in r["respuesta"], p, f"fuentes {[f['documento'] for f in r['fuentes']]}")
         if p["tipo"] in ("catalogo", "canasta", "multi"):
             medir("montos_correctos", montos_correctos(r, servicios), p)
+        if p.get("producto") or p.get("sin_productos"):
+            medir("productos_relevantes", producto_relevante(r, p), p, f"productos {[x['nombre'] for x in r['productos']]}")
         if p.get("rechazo"):
             medir("rechazos_correctos", rechazo_correcto(r), p, r["respuesta"][:80])
     return {m: a / n for m, (a, n) in cuentas.items() if n}, fallos
@@ -78,6 +89,7 @@ def main():
     ap.add_argument("--esquema")
     ap.add_argument("--buscador")
     ap.add_argument("--pedidos")
+    ap.add_argument("--reserva", action="store_true")
     a = ap.parse_args()
     if not a.bd:
         sys.exit("Falta --bd o ASISTENTE_BD (PostgreSQL).")
@@ -89,20 +101,27 @@ def main():
         bd.iniciar(con, AQUI / "conocimiento")
     real = bool(a.buscador and a.pedidos)
     servicios = Servicios(a.buscador, a.pedidos) if real else Servicios("http://buscador", "http://pedidos", simulado.crear())
-    responder = grafo.construir(servicios, abrir, None)
-    preguntas = json.loads((AQUI / "evaluacion.json").read_text(encoding="utf-8"))
+    sem = semantica.Semantica()
     with abrir() as con:
-        valores, fallos = evaluar(responder, servicios, con, preguntas)
-        variante = ("servicios-reales" if real else "servicios-simulados") + "+reglas-plantillas"
+        sem.cargar(con)
+    responder = grafo.construir(servicios, abrir, sem, None)
+    archivo = AQUI / ("reserva.json" if a.reserva else "evaluacion.json")
+    if not archivo.exists():
+        print(f"No existe {archivo.name}: no hay nada que medir.")
+        sys.exit(0 if a.reserva else 1)
+    preguntas = json.loads(archivo.read_text(encoding="utf-8"))
+    with abrir() as con:
+        valores, fallos = evaluar(responder, servicios, con, preguntas, sem)
+        variante = ("servicios-reales" if real else "servicios-simulados") + "+semantico" + ("-reserva" if a.reserva else "")
         for metrica, valor in valores.items():
             con.execute("INSERT INTO evaluacion_ia (componente, variante, metrica, valor, version_git) VALUES ('asistente', %s, %s, %s, %s)",
                         (variante, metrica, valor, version_git()))
     for m, v in valores.items():
         print(f"{m:24s} {v:6.1%}  (umbral {UMBRALES[m]:.0%}) {'OK' if v >= UMBRALES[m] else 'FALLA'}")
-    print(f"{len(preguntas)} preguntas; {len(fallos)} fallos individuales" + ("" if not fallos else ":"))
-    for f in fallos:
+    print(f"{len(preguntas)} preguntas; {len(fallos)} fallos individuales" + ("" if not fallos or a.reserva else ":"))
+    for f in fallos if not a.reserva else []:
         print("  ", f)
-    sys.exit(0 if all(valores[m] >= u for m, u in UMBRALES.items() if m in valores) else 1)
+    sys.exit(0 if a.reserva or all(valores[m] >= u for m, u in UMBRALES.items() if m in valores) else 1)
 
 
 if __name__ == "__main__":

@@ -24,7 +24,7 @@ jobs:
     container: mcr.microsoft.com/dotnet/sdk:10.0.404
     services:
       postgres:
-        image: postgres:17.12-alpine
+        image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
         env: {POSTGRES_PASSWORD: solo-ci}
         options: --health-cmd pg_isready --health-interval 3s --health-retries 20
     env:
@@ -36,6 +36,7 @@ jobs:
         run: dotnet test --project pedidos.tests
       - name: Paquetes NuGet sin vulnerabilidades conocidas
         run: |
+          set -o pipefail  # sin esto, si dotnet falla (restore, red) tee devuelve 0 y el paso pasa sin haber revisado nada
           dotnet list pedidos package --vulnerable --include-transitive | tee vuln.txt
           ! grep -q "has the following vulnerable packages" vuln.txt
   web-angular:
@@ -66,7 +67,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17.12-alpine
+        image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
         env: {POSTGRES_PASSWORD: solo-ci}
         ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 3s --health-retries 20
@@ -88,7 +89,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17.12-alpine
+        image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
         env: {POSTGRES_PASSWORD: solo-ci}
         ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 3s --health-retries 20
@@ -104,6 +105,8 @@ jobs:
         run: .venv/bin/ruff check . --exclude .venv && .venv/bin/python -m pytest -q
       - name: Evaluacion (falla bajo umbral)
         run: .venv/bin/python evaluar.py --bd "$PRUEBAS_DATABASE_URL" --esquema eval_ci
+      - name: Reserva (informa, no frena; sin reserva.json no hace nada)
+        run: .venv/bin/python evaluar.py --bd "$PRUEBAS_DATABASE_URL" --esquema eval_ci --reserva
   cascada:
     needs: [buscador-rust, pedidos-dotnet, web-angular, web-e2e, automatizacion-y-bi, cdc-marketing, snowflake-terraform, asistente-python]
     if: github.event_name != 'pull_request'
@@ -166,6 +169,7 @@ jobs:
       - name: Estado final por ambiente
         if: always()
         run: |
+          set -o pipefail
           for ns in dev test prod; do echo "$ns -> $(kubectl -n $ns get deploy/web -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="APP_VERSION")].value}' 2>/dev/null)"; done | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Diagnostico si algo fallo
         if: failure()

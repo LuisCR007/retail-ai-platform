@@ -10,6 +10,7 @@ import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import bd  # noqa: E402
+import semantica  # noqa: E402
 import simulado  # noqa: E402
 from servicios import Servicios  # noqa: E402
 
@@ -40,3 +41,12 @@ def abrir():
 @pytest.fixture
 def servicios():
     return Servicios("http://buscador", "http://pedidos", simulado.crear())
+
+
+@pytest.fixture(scope="session")
+def sem(abrir):
+    """Un solo indice semantico para toda la sesion (cargar el modelo cuesta segundos)."""
+    s = semantica.Semantica()
+    with abrir() as con:
+        s.cargar(con)
+    return s

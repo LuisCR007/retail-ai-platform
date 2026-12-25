@@ -90,8 +90,9 @@ spec:
             - {name: ASISTENTE_BD, valueFrom: {secretKeyRef: {name: asistente-bd, key: conexion}}}
             - {name: BUSCADOR_URL, value: "http://buscador"}
             - {name: PEDIDOS_URL, value: "http://pedidos"}
-          resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {memory: 384Mi}}
-          readinessProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 3, failureThreshold: 20}
+          # El modelo semantico (ONNX + indice en memoria) pesa ~0.7 GB medido en Windows; 1Gi de limite deja margen. Arranca en 30-60 s: de ahi el umbral de la sonda.
+          resources: {requests: {cpu: 200m, memory: 768Mi}, limits: {memory: 1Gi}}
+          readinessProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 3, failureThreshold: 60}
           securityContext: {runAsNonRoot: true, allowPrivilegeEscalation: false}
 ---
 apiVersion: v1

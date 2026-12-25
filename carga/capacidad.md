@@ -6,9 +6,11 @@
 
 | Qué | Cómo | Resultado |
 |---|---|---|
-| Latencia del grafo del asistente | 180 consultas del set de evaluación, una tras otra, en un solo proceso, PostgreSQL 17 local, buscador y pedidos **simulados** en memoria, sin LLM | p50 47 ms, p95 253 ms, máx 865 ms, ~5 consultas/s secuenciales |
+| Latencia del grafo del asistente | 180 consultas del set de evaluación, una tras otra, en un solo proceso, PostgreSQL 17 local, buscador y pedidos **simulados** en memoria, sin LLM | p50 199 ms, p95 703 ms, máx 1010 ms (160 consultas, con el enrutador y la búsqueda semánticos). Antes de ellos: p50 47 ms, p95 253 ms |
+| Un mensaje a vectores (MiniLM multilingüe ONNX, CPU) | 20 mensajes, uno por uno | ~50-65 ms cada uno; el grafo hace 1-4 (mensaje y cláusulas) |
+| Memoria del proceso del asistente | Working set de Windows tras cargar el modelo y el índice (lotes de 8; con el lote por defecto de 256 pasaba de 1 GB) | ~680 MB; de ahí `requests 768Mi / limits 1Gi` en `k8s/apps.yaml` (no se midió RSS en Linux) |
 
-Límites de esa medición: es un solo hilo, el PC tenía poca RAM libre, cada consulta abre conexiones nuevas a PostgreSQL (hay 2 por consulta) y los servicios simulados no tienen la latencia de red ni el costo real del buscador de Rust ni de pedidos. **No es una medición de capacidad del sistema.**
+Límites de esa medición: es un solo hilo, el PC tenía poca RAM libre, cada consulta abre conexiones nuevas a PostgreSQL (hay 2 por consulta; en esta máquina una conexión llegó a tardar segundos cuando había carga, así que estas latencias tienen ruido) y los servicios simulados no tienen la latencia de red ni el costo real del buscador de Rust ni de pedidos. **No es una medición de capacidad del sistema.**
 
 ## No medido
 
@@ -17,4 +19,4 @@ Límites de esa medición: es un solo hilo, el PC tenía poca RAM libre, cada co
 
 ## Extrapolado (hipótesis, no resultado)
 
-Con 2 réplicas del asistente y suponiendo que cada una atiende de forma concurrente lo mismo que un hilo medido (~5 consultas/s), el asistente sostendría del orden de 10 consultas/s antes de saturar CPU. Es una cuenta de servilleta: ignora que FastAPI atiende en un pool de hilos, que la conexión nueva por consulta cuesta más con carga y que los servicios reales tienen su propia latencia. Para dimensionar de verdad: correr `carga/tienda.js` con `VUS` creciente (10, 20, 50, 100) y tomar el mayor `VUS` cuyo p95 siga bajo el umbral. Mejoras previsibles si hiciera falta: un pool de conexiones (hoy no hay `psycopg_pool`), caché de las consultas de políticas y más réplicas.
+Con 2 réplicas del asistente y suponiendo que cada una atiende de forma concurrente lo mismo que un hilo medido (~5 consultas/s, 1 / 0.2 s), el asistente sostendría del orden de 10 consultas/s antes de saturar CPU. Es una cuenta de servilleta: ignora que FastAPI atiende en un pool de hilos, que la conexión nueva por consulta cuesta más con carga y que los servicios reales tienen su propia latencia. Para dimensionar de verdad: correr `carga/tienda.js` con `VUS` creciente (10, 20, 50, 100) y tomar el mayor `VUS` cuyo p95 siga bajo el umbral. Mejoras previsibles si hiciera falta: un pool de conexiones (hoy no hay `psycopg_pool`), caché de las consultas de políticas y más réplicas.
