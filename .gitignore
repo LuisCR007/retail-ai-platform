@@ -11,3 +11,10 @@ dist/
 b.json
 c.json
 TestResults/
+__pycache__/
+bi/muestra/
+marketing/salida/
+.pytest_cache/
+recomendador/canastas.jsonl
+asistente/.venv/
+.ruff_cache/

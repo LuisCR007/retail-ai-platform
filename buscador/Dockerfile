@@ -7,6 +7,7 @@ RUN cargo build --release --locked
 FROM gcr.io/distroless/cc-debian13:nonroot
 COPY --from=build /src/target/release/buscador /buscador
 COPY catalogo/catalogo.json /catalogo.json
-ENV CATALOGO=/catalogo.json
+COPY recomendador/recomendaciones.json /recomendaciones.json
+ENV CATALOGO=/catalogo.json RECOMENDACIONES=/recomendaciones.json
 EXPOSE 8080
 ENTRYPOINT ["/buscador"]

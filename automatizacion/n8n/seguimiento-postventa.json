@@ -1,0 +1,47 @@
+{
+  "name": "Seguimiento postventa",
+  "nodes": [
+    {
+      "parameters": {"httpMethod": "POST", "path": "pedido-creado", "responseMode": "onReceived", "options": {}},
+      "id": "m1", "name": "Pedido creado", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [0, 0], "webhookId": "pedido-creado"
+    },
+    {
+      "parameters": {"amount": 7, "unit": "days"},
+      "id": "m2", "name": "Esperar 7 días", "type": "n8n-nodes-base.wait", "typeVersion": 1.1, "position": [220, 0]
+    },
+    {
+      "parameters": {"fileSelector": "={{ $env.SEGMENTOS_ARCHIVO }}", "options": {}},
+      "id": "m4", "name": "Leer segmentos RFM", "type": "n8n-nodes-base.readWriteFile", "typeVersion": 1, "position": [440, 0]
+    },
+    {
+      "parameters": {"operation": "fromJson", "options": {}},
+      "id": "m5", "name": "Segmentos a JSON", "type": "n8n-nodes-base.extractFromFile", "typeVersion": 1, "position": [660, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// marketing/rfm.py exporta {cliente: segmento}; el segmento decide el mensaje. Sin cliente o sin segmento: mensaje neutro.\nconst mensajes = {\n  campeon: 'Gracias por ser de nuestros mejores clientes: ¿nos cuentas qué te pareció tu compra?',\n  leal: 'Gracias por volver a comprar con nosotros: ¿nos dejas tu reseña?',\n  reciente: 'Gracias por tu primera compra: ¿nos dejas tu reseña?',\n  en_riesgo: 'Hace tiempo no te vemos: ¿cómo te fue con tu compra? Tu opinión nos ayuda.',\n  dormido: 'Te extrañamos: ¿nos cuentas cómo te fue con tu compra?',\n  regular: '¿Cómo te fue con tu compra? Déjanos tu reseña.'\n};\nconst pedido = $('Pedido creado').first().json.body || {};\nconst segmentos = $input.first().json.data || {};\nconst segmento = segmentos[pedido.cliente] || 'regular';\nreturn [{ json: { pedido: pedido.id, cliente: pedido.cliente || null, segmento, mensaje: mensajes[segmento] } }];"
+      },
+      "id": "m6", "name": "Elegir mensaje por segmento", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [880, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.RESENA_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'solicitud de reseña', pedido: $json.pedido, segmento: $json.segmento, mensaje: $json.mensaje }) }}",
+        "options": {}
+      },
+      "id": "m3", "name": "Solicitar reseña", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [1100, 0]
+    }
+  ],
+  "connections": {
+    "Pedido creado": {"main": [[{"node": "Esperar 7 días", "type": "main", "index": 0}]]},
+    "Esperar 7 días": {"main": [[{"node": "Leer segmentos RFM", "type": "main", "index": 0}]]},
+    "Leer segmentos RFM": {"main": [[{"node": "Segmentos a JSON", "type": "main", "index": 0}]]},
+    "Segmentos a JSON": {"main": [[{"node": "Elegir mensaje por segmento", "type": "main", "index": 0}]]},
+    "Elegir mensaje por segmento": {"main": [[{"node": "Solicitar reseña", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"},
+  "active": false
+}

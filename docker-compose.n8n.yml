@@ -1,0 +1,45 @@
+# n8n local, solo en 127.0.0.1. Importa los flujos de automatizacion/n8n y los deja inactivos.
+# Uso: docker compose -f docker-compose.n8n.yml up
+# Destinos por variable de entorno (nunca credenciales en los JSON): ver README.
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.50.7
+    ports: ["127.0.0.1:5678:5678"]
+    environment:
+      N8N_HOST: 127.0.0.1
+      N8N_SECURE_COOKIE: "false"       # solo local sobre http
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"  # los flujos leen $env
+      N8N_RESTRICT_FILE_ACCESS_TO: /segmentos  # n8n 2 solo lee archivos de ~/.n8n-files salvo que se autorice la ruta
+      DB_TYPE: postgresdb                      # sin esto n8n guardaria flujos y credenciales en SQLite
+      DB_POSTGRESDB_HOST: n8n_db
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_USER: n8n
+      DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD:?define N8N_DB_PASSWORD en tu entorno}
+      PEDIDOS_URL: ${PEDIDOS_URL:-http://host.docker.internal:8081}
+      STOCK_CONSULTAS: ${STOCK_CONSULTAS:-LIM01:FER-00001}
+      STOCK_UMBRAL: ${STOCK_UMBRAL:-5}
+      REPOSICION_WEBHOOK_URL: ${REPOSICION_WEBHOOK_URL:-}
+      RESENA_WEBHOOK_URL: ${RESENA_WEBHOOK_URL:-}
+      SEGMENTOS_ARCHIVO: /segmentos/segmentos.json   # lo escribe: python marketing/rfm.py --json marketing/salida/segmentos.json
+    volumes:
+      - ./automatizacion/n8n:/flujos:ro
+      - ./marketing/salida:/segmentos:ro
+      - n8n_datos:/home/node/.n8n
+    depends_on:
+      n8n_db: {condition: service_healthy}
+    entrypoint: ["/bin/sh", "-c", "n8n import:workflow --separate --input=/flujos/ && exec n8n start"]
+  n8n_db:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_DB: n8n
+      POSTGRES_USER: n8n
+      POSTGRES_PASSWORD: ${N8N_DB_PASSWORD:?define N8N_DB_PASSWORD en tu entorno}
+    volumes:
+      - n8n_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U n8n"]
+      interval: 3s
+      retries: 20
+volumes:
+  n8n_pg:
+  n8n_datos:

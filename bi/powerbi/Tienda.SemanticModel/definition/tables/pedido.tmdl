@@ -1,0 +1,62 @@
+table pedido
+
+	column id
+		dataType: int64
+		sourceColumn: id
+		summarizeBy: none
+
+	column tienda
+		dataType: string
+		sourceColumn: tienda
+		summarizeBy: none
+
+	column creado
+		dataType: dateTime
+		sourceColumn: creado
+		summarizeBy: none
+
+	column valor_venta
+		dataType: decimal
+		sourceColumn: valor_venta
+		summarizeBy: sum
+
+	column igv
+		dataType: decimal
+		sourceColumn: igv
+		summarizeBy: sum
+
+	column total
+		dataType: decimal
+		sourceColumn: total
+		summarizeBy: sum
+
+	measure 'Ventas brutas' = SUM(pedido[valor_venta])
+		formatString: #,0.00
+
+	measure 'Ventas netas' = [Ventas brutas] - [Devoluciones]
+		formatString: #,0.00
+
+	measure 'IGV neto' = SUM(pedido[igv]) - SUM(nota_credito[igv])
+		formatString: #,0.00
+
+	measure 'Costo supuesto %' = 0.7
+		formatString: 0%
+
+	measure 'Margen' = [Ventas netas] * (1 - [Costo supuesto %])
+		formatString: #,0.00
+
+	measure 'Ticket promedio' = DIVIDE([Ventas brutas], COUNTROWS(pedido))
+		formatString: #,0.00
+
+	measure 'Ventas por tienda %' = DIVIDE([Ventas netas], CALCULATE([Ventas netas], ALL(tienda)))
+		formatString: 0.0%
+
+	partition pedido = m
+		mode: import
+		source =
+			let
+				Origen_ = Leer("pedido"),
+				Tipos = Table.TransformColumnTypes(Origen_, {{"id", Int64.Type}, {"tienda", type text}, {"creado", type datetime}, {"valor_venta", type number}, {"igv", type number}, {"total", type number}}, "en-US")
+			in
+				Tipos
+

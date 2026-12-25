@@ -24,7 +24,7 @@ jobs:
     container: mcr.microsoft.com/dotnet/sdk:10.0.404
     services:
       postgres:
-        image: postgres:17.12-alpine
+        image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
         env: {POSTGRES_PASSWORD: solo-ci}
         options: --health-cmd pg_isready --health-interval 3s --health-retries 20
     env:
@@ -35,7 +35,9 @@ jobs:
       - name: Reglas contables y API contra PostgreSQL real
         run: dotnet test --project pedidos.tests
       - name: Paquetes NuGet sin vulnerabilidades conocidas
+        shell: bash   # en un job con contenedor el shell por defecto es sh, que no entiende pipefail
         run: |
+          set -o pipefail  # sin esto, si dotnet falla (restore, red) tee devuelve 0 y el paso pasa sin haber revisado nada
           dotnet list pedidos package --vulnerable --include-transitive | tee vuln.txt
           ! grep -q "has the following vulnerable packages" vuln.txt
   web-angular:
@@ -46,8 +48,69 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: {node-version: "24", cache: npm, cache-dependency-path: web/package-lock.json}
       - run: npm ci --no-fund && npm audit --audit-level=high && npx ng build
+  web-e2e:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: web}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: "24", cache: npm, cache-dependency-path: web/package-lock.json}
+      - run: npm ci --no-fund && npx ng build && npx playwright install --with-deps chromium
+      - name: Compra completa y accesibilidad (APIs simuladas, sin backend)
+        run: npx playwright test --project=simulado
+  automatizacion-y-bi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Flujos n8n (estructura, sin secretos) y muestra sintetica del BI
+        run: python3 automatizacion/n8n/test_flujos.py && python3 bi/test_muestra.py
+  cdc-marketing:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+        env: {POSTGRES_PASSWORD: solo-ci}
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 20
+    env: {PRUEBAS_DATABASE_URL: "postgresql://postgres:solo-ci@127.0.0.1:5432/postgres"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Conectores CDC (sin secretos) y RFM contra PostgreSQL
+        run: pip install pytest==9.1.1 "psycopg[binary]==3.3.9" && python -m pytest cdc marketing automatizacion -q
+  snowflake-terraform:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: infra/snowflake}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with: {terraform_version: "1.17.3"}
+      # Solo formato y validacion: sin backend, sin credenciales, sin plan ni apply.
+      - run: terraform fmt -check -recursive && terraform init -backend=false -input=false && terraform validate
+  asistente-python:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+        env: {POSTGRES_PASSWORD: solo-ci}
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 20
+    env: {PRUEBAS_DATABASE_URL: "postgresql://postgres:solo-ci@127.0.0.1:5432/postgres"}
+    defaults: {run: {working-directory: asistente}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.12"}
+      - name: Dependencias fijadas
+        run: |
+          python -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
+      - name: Lint y pruebas (PostgreSQL real, servicios simulados, sin llamadas pagadas)
+        run: .venv/bin/ruff check . --exclude .venv && .venv/bin/python -m pytest -q
+      - name: Evaluacion (falla bajo umbral)
+        run: .venv/bin/python evaluar.py --bd "$PRUEBAS_DATABASE_URL" --esquema eval_ci
+      - name: Reserva (informa, no frena; sin reserva.json no hace nada)
+        run: .venv/bin/python evaluar.py --bd "$PRUEBAS_DATABASE_URL" --esquema eval_ci --reserva
   cascada:
-    needs: [buscador-rust, pedidos-dotnet, web-angular]
+    needs: [buscador-rust, pedidos-dotnet, web-angular, web-e2e, automatizacion-y-bi, cdc-marketing, snowflake-terraform, asistente-python]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     env:
@@ -56,7 +119,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Imagenes
-        run: for s in buscador pedidos web; do docker build -q -t tienda-$s:ci -f $s/Dockerfile .; done
+        run: for s in buscador pedidos web asistente; do docker build -q -t tienda-$s:ci -f $s/Dockerfile .; done
       - name: Sin CVE criticas (Trivy) - buscador
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with: {image-ref: "tienda-buscador:ci", severity: CRITICAL, exit-code: "1", ignore-unfixed: true}
@@ -66,11 +129,27 @@ jobs:
       - name: Sin CVE criticas (Trivy) - web
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with: {image-ref: "tienda-web:ci", severity: CRITICAL, exit-code: "1", ignore-unfixed: true}
+      - name: Sin CVE criticas (Trivy) - asistente
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with: {image-ref: "tienda-asistente:ci", severity: CRITICAL, exit-code: "1", ignore-unfixed: true}
+      # SBOM SPDX por imagen, subido como artefacto del workflow (un artefacto por servicio).
+      - name: SBOM buscador
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with: {image: "tienda-buscador:ci", format: spdx-json, output-file: sbom-buscador.spdx.json, artifact-name: sbom-buscador.spdx.json}
+      - name: SBOM pedidos
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with: {image: "tienda-pedidos:ci", format: spdx-json, output-file: sbom-pedidos.spdx.json, artifact-name: sbom-pedidos.spdx.json}
+      - name: SBOM web
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with: {image: "tienda-web:ci", format: spdx-json, output-file: sbom-web.spdx.json, artifact-name: sbom-web.spdx.json}
+      - name: SBOM asistente
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with: {image: "tienda-asistente:ci", format: spdx-json, output-file: sbom-asistente.spdx.json, artifact-name: sbom-asistente.spdx.json}
       - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
         with: {cluster_name: tienda}
       - name: PostgreSQL
         run: |
-          for s in buscador pedidos web; do kind load docker-image tienda-$s:ci --name tienda; done
+          for s in buscador pedidos web asistente; do kind load docker-image tienda-$s:ci --name tienda; done
           kubectl create namespace infra
           kubectl -n infra create secret generic postgres --from-literal=password="$(openssl rand -hex 16)"
           kubectl -n infra apply -f k8s/postgres.yaml
@@ -79,12 +158,21 @@ jobs:
         run: bash scripts/desplegar.sh dev "$VERSION" "$([ "$FALLO" = dev ] && echo true || echo false)"
       - name: test
         run: bash scripts/desplegar.sh test "$VERSION" "$([ "$FALLO" = test ] && echo true || echo false)"
+      - name: Carga de clientes simultaneos (k6, gate antes de prod)
+        env: {VUS: "20", DURACION: "30s"}
+        run: |
+          kubectl -n test port-forward svc/web 18999:80 >/dev/null 2>&1 & pf=$!
+          trap 'kill $pf 2>/dev/null || true' EXIT
+          sleep 3
+          docker run --rm --network host -v "$PWD/carga:/carga:ro" grafana/k6:2.4.0 run \
+            -e BASE=http://127.0.0.1:18999 -e VUS="$VUS" -e DURACION="$DURACION" /carga/tienda.js
       - name: prod
         run: bash scripts/desplegar.sh prod "$VERSION" "$([ "$FALLO" = prod ] && echo true || echo false)"
       - name: Estado final por ambiente
         if: always()
         run: |
+          set -o pipefail
           for ns in dev test prod; do echo "$ns -> $(kubectl -n $ns get deploy/web -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="APP_VERSION")].value}' 2>/dev/null)"; done | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Diagnostico si algo fallo
         if: failure()
-        run: kubectl get pods -A; for ns in dev test prod; do for a in buscador pedidos web; do kubectl -n $ns logs deploy/$a --tail=15 2>/dev/null || true; done; done
+        run: kubectl get pods -A; kubectl get events -A --field-selector type=Warning --sort-by=.lastTimestamp | tail -15 || true; for ns in dev test prod; do for a in buscador pedidos web asistente; do kubectl -n $ns logs deploy/$a --tail=15 2>/dev/null || true; done; done

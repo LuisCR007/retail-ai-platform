@@ -1,0 +1,47 @@
+table linea_pedido
+
+	column pedido_id
+		dataType: int64
+		sourceColumn: pedido_id
+		summarizeBy: none
+
+	column linea
+		dataType: int64
+		sourceColumn: linea
+		summarizeBy: none
+
+	column sku
+		dataType: string
+		sourceColumn: sku
+		summarizeBy: none
+
+	column cantidad
+		dataType: int64
+		sourceColumn: cantidad
+		summarizeBy: none
+
+	column precio_unitario
+		dataType: decimal
+		sourceColumn: precio_unitario
+		summarizeBy: sum
+
+	column importe
+		dataType: decimal
+		sourceColumn: importe
+		summarizeBy: sum
+
+	measure 'Unidades vendidas' = SUM(linea_pedido[cantidad])
+		formatString: #,0
+
+	measure 'Rotacion de stock' = DIVIDE([Unidades vendidas], SUM(stock[disponible]))
+		formatString: 0.00
+
+	partition linea_pedido = m
+		mode: import
+		source =
+			let
+				Origen_ = Leer("linea_pedido"),
+				Tipos = Table.TransformColumnTypes(Origen_, {{"pedido_id", Int64.Type}, {"linea", Int64.Type}, {"sku", type text}, {"cantidad", Int64.Type}, {"precio_unitario", type number}, {"importe", type number}}, "en-US")
+			in
+				Tipos
+

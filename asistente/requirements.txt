@@ -1,0 +1,10 @@
+fastapi==0.166.0
+uvicorn==0.56.0
+psycopg[binary]==3.3.9
+langgraph==1.3.0
+anthropic==2.19.0
+httpx==0.29.0
+fastembed==0.9.1
+# Pillow llega por fastembed: 13.0.0 corrige 5 CVE criticas (CVE-2026-112393 y otras)
+pillow==13.0.0
+numpy==2.5.5

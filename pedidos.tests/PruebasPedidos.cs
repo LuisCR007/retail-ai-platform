@@ -18,9 +18,11 @@ public class ReglasContables
     public void Separa_el_IGV_incluido_y_el_asiento_cuadra()
     {
         var k = Contabilidad.Calcular([new("A", 2), new("B", 3)], Catalogo, 0.18m);
-        Assert.Equal(261.50m, k.Total);                  // 2 x 118.90 + 3 x 7.90
-        Assert.Equal(221.61m, k.ValorVenta);             // 261.50 / 1.18 = 221.610... -> 221.61
-        Assert.Equal(39.89m, k.Igv);                     // el resto: el total nunca cambia por redondeo
+        Assert.Equal(261.50m, k.TotalLista);             // 2 x 118.90 + 3 x 7.90
+        Assert.Equal(3m, k.DescuentoPct);                // dos productos distintos
+        Assert.Equal(253.64m, k.Total);                  // 2 x 115.33 + 3 x 7.66: el descuento baja el precio unitario
+        Assert.Equal(214.95m, k.ValorVenta);             // 253.64 / 1.18 = 214.949... -> 214.95
+        Assert.Equal(38.69m, k.Igv);                     // el resto: el total nunca cambia por redondeo
         Assert.Equal(k.Asiento.Sum(a => a.Debe), k.Asiento.Sum(a => a.Haber));
         Assert.Equal(["1212", "40111", "70121"], k.Asiento.Select(a => a.Cuenta));
     }
@@ -30,12 +32,38 @@ public class ReglasContables
     {
         var venta = Contabilidad.Calcular([new("A", 2), new("B", 3)], Catalogo, 0.18m);
         var nota = Contabilidad.NotaCredito([new("A", 1)], venta.Lineas, new Dictionary<string, int>(), 0.18m);
-        Assert.Equal(118.90m, nota.Total);
+        Assert.Equal(115.33m, nota.Total);               // se devuelve lo pagado, no el precio de lista
         Assert.Equal(["70121", "40111", "1212"], nota.Asiento.Select(a => a.Cuenta));   // debe ventas e IGV, haber cuentas por cobrar
         Assert.Equal(nota.Asiento.Sum(a => a.Debe), nota.Asiento.Sum(a => a.Haber));
         Assert.Throws<ArgumentException>(() =>   // ya se devolvio 1 de 2: pedir 2 mas es devolver de mas
             Contabilidad.NotaCredito([new("A", 2)], venta.Lineas, new Dictionary<string, int> { ["A"] = 1 }, 0.18m));
         Assert.Throws<ArgumentException>(() => Contabilidad.NotaCredito([new("Z", 1)], venta.Lineas, new Dictionary<string, int>(), 0.18m));
+    }
+
+    /// <summary>Regla de negocio de conocimiento/devoluciones.md: se devuelve lo pagado y lo conservado mantiene su precio.</summary>
+    [Fact]
+    public void Una_devolucion_parcial_reembolsa_lo_pagado_y_no_recalcula_el_descuento()
+    {
+        var venta = Contabilidad.Calcular([new("A", 1), new("B", 1)], Catalogo, 0.18m);
+        var nota = Contabilidad.NotaCredito([new("B", 1)], venta.Lineas, new Dictionary<string, int>(), 0.18m);
+        Assert.Equal((122.99m, 7.66m, 115.33m), (venta.Total, nota.Total, venta.Total - nota.Total));
+    }
+
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(2, 3)]
+    [InlineData(3, 5)]
+    [InlineData(4, 8)]
+    [InlineData(5, 10)]
+    [InlineData(50, 10)]   // tope
+    public void El_descuento_depende_de_los_productos_distintos_y_tiene_tope(int productos, int pct) =>
+        Assert.Equal(pct, Contabilidad.DescuentoCanasta(productos));
+
+    [Fact]
+    public void Repetir_el_mismo_producto_en_dos_lineas_no_da_descuento()
+    {
+        var k = Contabilidad.Calcular([new("A", 1), new("A", 1)], Catalogo, 0.18m);
+        Assert.Equal((0m, 237.80m, 237.80m), (k.DescuentoPct, k.Total, k.TotalLista));
     }
 
     [Theory]
@@ -44,6 +72,80 @@ public class ReglasContables
     [InlineData("A", 1000)]
     public void Rechaza_productos_y_cantidades_invalidas(string sku, int cantidad) =>
         Assert.Throws<ArgumentException>(() => Contabilidad.Calcular([new(sku, cantidad)], Catalogo, 0.18m));
+}
+
+public class CacheDeStock
+{
+    sealed class Memoria : IAlmacen
+    {
+        public readonly Dictionary<string, string> Datos = [];
+        public TimeSpan? UltimoTtl;
+        public Task<string?> Leer(string clave) => Task.FromResult(Datos.GetValueOrDefault(clave));
+        readonly Dictionary<string, long> gens = [];
+        public Task<long> Generacion(string clave) => Task.FromResult(gens.GetValueOrDefault(clave));
+        public Task<bool> GuardarSiGeneracion(string clave, string valor, TimeSpan ttl, long generacion)
+        {
+            if (gens.GetValueOrDefault(clave) != generacion) return Task.FromResult(false);
+            Datos[clave] = valor; UltimoTtl = ttl; return Task.FromResult(true);
+        }
+        public Task Borrar(IEnumerable<string> claves)
+        {
+            foreach (var c in claves) { Datos.Remove(c); gens[c] = gens.GetValueOrDefault(c) + 1; }
+            return Task.CompletedTask;
+        }
+    }
+
+    sealed class Caido : IAlmacen
+    {
+        public Task<string?> Leer(string clave) => throw new InvalidOperationException("Redis caido");
+        public Task<long> Generacion(string clave) => throw new InvalidOperationException("Redis caido");
+        public Task<bool> GuardarSiGeneracion(string clave, string valor, TimeSpan ttl, long generacion) => throw new InvalidOperationException("Redis caido");
+        public Task Borrar(IEnumerable<string> claves) => throw new InvalidOperationException("Redis caido");
+    }
+
+    [Fact]
+    public async Task Una_lectura_lenta_no_deshace_una_invalidacion_concurrente()
+    {
+        var m = new Memoria();
+        var cache = new CacheStock(m, TimeSpan.FromSeconds(30));
+        // El GET lee 10 de la base; antes de guardarlo, una venta deja 9 e invalida.
+        Assert.Equal(10, await cache.Leer("LIM01", "A", async () => { await cache.Invalidar("LIM01", ["A"]); return 10; }));
+        Assert.Empty(m.Datos);   // el 10 viejo no quedo en cache
+        Assert.Equal(9, await cache.Leer("LIM01", "A", () => Task.FromResult<int?>(9)));
+    }
+
+    [Fact]
+    public async Task La_segunda_lectura_sale_de_la_cache_con_TTL_y_se_invalida()
+    {
+        var m = new Memoria();
+        var cache = new CacheStock(m, TimeSpan.FromSeconds(30));
+        var cargas = 0;
+        Task<int?> Cargar() { cargas++; return Task.FromResult<int?>(7 + cargas); }
+        Assert.Equal(8, await cache.Leer("LIM01", "A", Cargar));
+        Assert.Equal(8, await cache.Leer("LIM01", "A", Cargar));   // cacheado: no vuelve a cargar
+        Assert.Equal(1, cargas);
+        Assert.Equal(TimeSpan.FromSeconds(30), m.UltimoTtl);
+        await cache.Invalidar("LIM01", ["A", "A"]);
+        Assert.Equal(9, await cache.Leer("LIM01", "A", Cargar));   // tras vender o devolver, se relee de la base
+    }
+
+    [Fact]
+    public async Task Sin_cache_o_con_cache_caida_el_servicio_responde_igual()
+    {
+        foreach (var cache in new[] { new CacheStock(null, TimeSpan.FromSeconds(5)), new CacheStock(new Caido(), TimeSpan.FromSeconds(5)) })
+        {
+            Assert.Equal(5, await cache.Leer("LIM01", "A", () => Task.FromResult<int?>(5)));
+            await cache.Invalidar("LIM01", ["A"]);   // no lanza
+        }
+    }
+
+    [Fact]
+    public async Task Un_producto_inexistente_no_se_cachea()
+    {
+        var m = new Memoria();
+        Assert.Null(await new CacheStock(m, TimeSpan.FromSeconds(5)).Leer("LIM01", "Z", () => Task.FromResult<int?>(null)));
+        Assert.Empty(m.Datos);
+    }
 }
 
 public class Api(WebApplicationFactory<Program> f) : IClassFixture<WebApplicationFactory<Program>>
@@ -68,6 +170,24 @@ public class Api(WebApplicationFactory<Program> f) : IClassFixture<WebApplicatio
         var r = await Cliente().PostAsJsonAsync("/cotizaciones", new { items = new[] { new { sku = "FER-00001", cantidad = 1, precio = 0.01 } } }, T);
         var k = await r.Content.ReadFromJsonAsync<JsonElement>(T);
         Assert.Equal(117.90m, k.GetProperty("total").GetDecimal());
+    }
+
+    /// <summary>Lo que se promete en la cotizacion (y repite el asesor) es exactamente lo que se cobra, se contabiliza y se factura.</summary>
+    [Fact]
+    public async Task El_descuento_cotizado_es_el_que_se_cobra_y_se_factura()
+    {
+        var c = Cliente();
+        var canasta = Pedido(("FER-00001", 1), ("FER-00010", 1), ("FER-00020", 1));
+        var k = await (await c.PostAsJsonAsync("/cotizaciones", canasta, T)).Content.ReadFromJsonAsync<JsonElement>(T);
+        var total = k.GetProperty("total").GetDecimal();
+        Assert.Equal(5m, k.GetProperty("descuentoPct").GetDecimal());
+        Assert.True(total < k.GetProperty("totalLista").GetDecimal());
+        var p = await (await c.PostAsJsonAsync("/pedidos", canasta, T)).Content.ReadFromJsonAsync<JsonElement>(T);
+        Assert.Equal(total, p.GetProperty("total").GetDecimal());
+        var xml = XDocument.Parse(await c.GetStringAsync($"/pedidos/{p.GetProperty("id").GetInt64()}/comprobante", T));
+        var pagado = xml.Descendants().Single(e => e.Name.LocalName == "PayableAmount").Value;
+        Assert.Equal(total, decimal.Parse(pagado, System.Globalization.CultureInfo.InvariantCulture));
+        Assert.True((await c.GetFromJsonAsync<JsonElement>("/balance", T)).GetProperty("cuadra").GetBoolean());
     }
 
     [Fact]
@@ -143,6 +263,13 @@ public class Api(WebApplicationFactory<Program> f) : IClassFixture<WebApplicatio
         Assert.Equal(3, lineas.Count);
         Assert.Equal(Valor(valorVenta), lineas.Sum(l => Valor(l.Element(cbc + "LineExtensionAmount")!)));   // las lineas suman el valor de venta exacto
         Assert.Equal(Valor(total), Valor(valorVenta) + Valor(xml.Root.Elements().First(e => e.Name.LocalName == "TaxTotal").Element(cbc + "TaxAmount")!));
+    }
+
+    [Fact]
+    public async Task Rechaza_un_codigo_de_cliente_con_caracteres_raros()
+    {
+        var r = await Cliente().PostAsJsonAsync("/pedidos", new { items = new[] { new { sku = "FER-00001", cantidad = 1 } }, cliente = "x'; DROP TABLE pedido;--" }, T);
+        Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
     }
 
     [Fact]

@@ -35,6 +35,11 @@ async fn main() {
         .unwrap_or_else(|e| panic!("no se pudo leer el catalogo {ruta}: {e}"));
     let productos: Vec<Producto> =
         serde_json::from_str(&datos).expect("catalogo con formato invalido");
+    let ruta = std::env::var("RECOMENDACIONES").unwrap_or_else(|_| "recomendaciones.json".into());
+    let archivo = std::fs::File::open(&ruta)
+        .unwrap_or_else(|e| panic!("no se pudo leer recomendaciones {ruta}: {e}"));
+    let reglas = serde_json::from_reader(archivo).expect("recomendaciones con formato invalido");
+    let recomendaciones = buscador::recomendaciones::rutas(&productos, reglas);
     let app = Arc::new(App {
         indice: Indice::nuevo(productos),
         version: std::env::var("APP_VERSION").unwrap_or_else(|_| "local".into()),
@@ -44,7 +49,8 @@ async fn main() {
         .route("/health", get(|State(a): State<Arc<App>>| async move {
             Json(json!({"ok": true, "version": a.version, "productos": a.indice.productos.len()}))
         }))
-        .with_state(app);
+        .with_state(app)
+        .merge(recomendaciones);
     let escucha = tokio::net::TcpListener::bind("0.0.0.0:8080")
         .await
         .expect("puerto 8080 ocupado");

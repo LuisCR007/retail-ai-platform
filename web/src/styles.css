@@ -20,3 +20,7 @@ dd { margin: 0; text-align: right; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { text-align: left; padding: 4px; border-bottom: 1px solid var(--borde); }
 .nota { font-size: 14px; } .error { color: #dc2626; }
+button.abrir { position: fixed; right: 16px; bottom: 16px; background: var(--acento); color: #fff; }
+app-asesor section { position: fixed; right: 16px; bottom: 64px; width: min(380px, calc(100vw - 32px)); max-height: 70vh; overflow: auto; background: Canvas; border: 1px solid var(--borde); border-radius: 12px; padding: 12px; }
+ul.mensajes { list-style: none; padding: 0; } ul.mensajes li { padding: 6px 0; border-bottom: 1px solid var(--borde); } ul.mensajes .quien { font-weight: 600; }
+.tarjetas { display: flex; gap: 8px; flex-wrap: wrap; } .tarjeta { border: 1px solid var(--borde); border-radius: 8px; padding: 6px 10px; } .tarjeta h3, .tarjeta p { margin: 2px 0; font-size: 14px; }
