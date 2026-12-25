@@ -18,9 +18,11 @@ public class ReglasContables
     public void Separa_el_IGV_incluido_y_el_asiento_cuadra()
     {
         var k = Contabilidad.Calcular([new("A", 2), new("B", 3)], Catalogo, 0.18m);
-        Assert.Equal(261.50m, k.Total);                  // 2 x 118.90 + 3 x 7.90
-        Assert.Equal(221.61m, k.ValorVenta);             // 261.50 / 1.18 = 221.610... -> 221.61
-        Assert.Equal(39.89m, k.Igv);                     // el resto: el total nunca cambia por redondeo
+        Assert.Equal(261.50m, k.TotalLista);             // 2 x 118.90 + 3 x 7.90
+        Assert.Equal(3m, k.DescuentoPct);                // dos productos distintos
+        Assert.Equal(253.64m, k.Total);                  // 2 x 115.33 + 3 x 7.66: el descuento baja el precio unitario
+        Assert.Equal(214.95m, k.ValorVenta);             // 253.64 / 1.18 = 214.949... -> 214.95
+        Assert.Equal(38.69m, k.Igv);                     // el resto: el total nunca cambia por redondeo
         Assert.Equal(k.Asiento.Sum(a => a.Debe), k.Asiento.Sum(a => a.Haber));
         Assert.Equal(["1212", "40111", "70121"], k.Asiento.Select(a => a.Cuenta));
     }
@@ -30,12 +32,29 @@ public class ReglasContables
     {
         var venta = Contabilidad.Calcular([new("A", 2), new("B", 3)], Catalogo, 0.18m);
         var nota = Contabilidad.NotaCredito([new("A", 1)], venta.Lineas, new Dictionary<string, int>(), 0.18m);
-        Assert.Equal(118.90m, nota.Total);
+        Assert.Equal(115.33m, nota.Total);               // se devuelve lo pagado, no el precio de lista
         Assert.Equal(["70121", "40111", "1212"], nota.Asiento.Select(a => a.Cuenta));   // debe ventas e IGV, haber cuentas por cobrar
         Assert.Equal(nota.Asiento.Sum(a => a.Debe), nota.Asiento.Sum(a => a.Haber));
         Assert.Throws<ArgumentException>(() =>   // ya se devolvio 1 de 2: pedir 2 mas es devolver de mas
             Contabilidad.NotaCredito([new("A", 2)], venta.Lineas, new Dictionary<string, int> { ["A"] = 1 }, 0.18m));
         Assert.Throws<ArgumentException>(() => Contabilidad.NotaCredito([new("Z", 1)], venta.Lineas, new Dictionary<string, int>(), 0.18m));
+    }
+
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(2, 3)]
+    [InlineData(3, 5)]
+    [InlineData(4, 8)]
+    [InlineData(5, 10)]
+    [InlineData(50, 10)]   // tope
+    public void El_descuento_depende_de_los_productos_distintos_y_tiene_tope(int productos, int pct) =>
+        Assert.Equal(pct, Contabilidad.DescuentoCanasta(productos));
+
+    [Fact]
+    public void Repetir_el_mismo_producto_en_dos_lineas_no_da_descuento()
+    {
+        var k = Contabilidad.Calcular([new("A", 1), new("A", 1)], Catalogo, 0.18m);
+        Assert.Equal((0m, 237.80m, 237.80m), (k.DescuentoPct, k.Total, k.TotalLista));
     }
 
     [Theory]
@@ -142,6 +161,24 @@ public class Api(WebApplicationFactory<Program> f) : IClassFixture<WebApplicatio
         var r = await Cliente().PostAsJsonAsync("/cotizaciones", new { items = new[] { new { sku = "FER-00001", cantidad = 1, precio = 0.01 } } }, T);
         var k = await r.Content.ReadFromJsonAsync<JsonElement>(T);
         Assert.Equal(117.90m, k.GetProperty("total").GetDecimal());
+    }
+
+    /// <summary>Lo que se promete en la cotizacion (y repite el asesor) es exactamente lo que se cobra, se contabiliza y se factura.</summary>
+    [Fact]
+    public async Task El_descuento_cotizado_es_el_que_se_cobra_y_se_factura()
+    {
+        var c = Cliente();
+        var canasta = Pedido(("FER-00001", 1), ("FER-00010", 1), ("FER-00020", 1));
+        var k = await (await c.PostAsJsonAsync("/cotizaciones", canasta, T)).Content.ReadFromJsonAsync<JsonElement>(T);
+        var total = k.GetProperty("total").GetDecimal();
+        Assert.Equal(5m, k.GetProperty("descuentoPct").GetDecimal());
+        Assert.True(total < k.GetProperty("totalLista").GetDecimal());
+        var p = await (await c.PostAsJsonAsync("/pedidos", canasta, T)).Content.ReadFromJsonAsync<JsonElement>(T);
+        Assert.Equal(total, p.GetProperty("total").GetDecimal());
+        var xml = XDocument.Parse(await c.GetStringAsync($"/pedidos/{p.GetProperty("id").GetInt64()}/comprobante", T));
+        var pagado = xml.Descendants().Single(e => e.Name.LocalName == "PayableAmount").Value;
+        Assert.Equal(total, decimal.Parse(pagado, System.Globalization.CultureInfo.InvariantCulture));
+        Assert.True((await c.GetFromJsonAsync<JsonElement>("/balance", T)).GetProperty("cuadra").GetBoolean());
     }
 
     [Fact]
