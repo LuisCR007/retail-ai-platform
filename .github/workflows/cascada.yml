@@ -35,6 +35,7 @@ jobs:
       - name: Reglas contables y API contra PostgreSQL real
         run: dotnet test --project pedidos.tests
       - name: Paquetes NuGet sin vulnerabilidades conocidas
+        shell: bash   # en un job con contenedor el shell por defecto es sh, que no entiende pipefail
         run: |
           set -o pipefail  # sin esto, si dotnet falla (restore, red) tee devuelve 0 y el paso pasa sin haber revisado nada
           dotnet list pedidos package --vulnerable --include-transitive | tee vuln.txt
@@ -97,10 +98,11 @@ jobs:
     defaults: {run: {working-directory: asistente}}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Python 3.12 y dependencias fijadas
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.12"}
+      - name: Dependencias fijadas
         run: |
-          python3 -c "import sys; assert sys.version_info[:2] == (3, 12), sys.version"
-          python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
+          python -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
       - name: Lint y pruebas (PostgreSQL real, servicios simulados, sin llamadas pagadas)
         run: .venv/bin/ruff check . --exclude .venv && .venv/bin/python -m pytest -q
       - name: Evaluacion (falla bajo umbral)
