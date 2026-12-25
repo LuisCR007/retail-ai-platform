@@ -9,5 +9,8 @@ Preguntas típicas: ¿puedo devolver la pintura que me mezclaron en el color que
 Si el producto llegó dañado, avisa dentro de las 48 horas de recibido con fotos. Lo cambiamos sin costo.
 Preguntas típicas: me llegó roto el paquete, ¿qué hago? | el producto vino malogrado, ¿me lo reponen? | ¿en cuánto tiempo debo avisar si llegó con falla? | recibí algo chancado, ¿me lo cambian gratis? | ¿mando fotos si vino golpeado? | ¿pagan ustedes el cambio si trajeron mal el pedido?
 
+Si compraste con descuento por canasta y devuelves solo una parte, te reembolsamos lo que pagaste por cada producto devuelto, y los que conservas mantienen su precio con descuento.
+Preguntas típicas: si regreso una sola cosa del combo, ¿pierdo la rebaja? | ¿me cobran la diferencia si devuelvo parte del pack? | ¿cuánto me devuelven si compré con descuento? | ¿el reembolso es por el precio normal o por el que pagué?
+
 Cada devolución genera una nota de crédito que extorna la venta y repone el stock de la tienda.
 Preguntas típicas: ¿qué documento me dan cuando devuelvo algo? | ¿qué es una nota de crédito? | cuando regreso un producto, ¿se anula mi compra? | ¿la devolución vuelve a poner el producto en el inventario?

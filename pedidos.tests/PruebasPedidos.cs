@@ -40,6 +40,15 @@ public class ReglasContables
         Assert.Throws<ArgumentException>(() => Contabilidad.NotaCredito([new("Z", 1)], venta.Lineas, new Dictionary<string, int>(), 0.18m));
     }
 
+    /// <summary>Regla de negocio de conocimiento/devoluciones.md: se devuelve lo pagado y lo conservado mantiene su precio.</summary>
+    [Fact]
+    public void Una_devolucion_parcial_reembolsa_lo_pagado_y_no_recalcula_el_descuento()
+    {
+        var venta = Contabilidad.Calcular([new("A", 1), new("B", 1)], Catalogo, 0.18m);
+        var nota = Contabilidad.NotaCredito([new("B", 1)], venta.Lineas, new Dictionary<string, int>(), 0.18m);
+        Assert.Equal((122.99m, 7.66m, 115.33m), (venta.Total, nota.Total, venta.Total - nota.Total));
+    }
+
     [Theory]
     [InlineData(1, 0)]
     [InlineData(2, 3)]

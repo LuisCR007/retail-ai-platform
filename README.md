@@ -71,8 +71,8 @@ cd asistente && py -3.12 -m venv .venv && .venv/Scripts/pip install -r requireme
 | Métrica | Primera versión (palabras clave) | Versión actual (semántica) | Desarrollo (80, optimista) |
 |---|---:|---:|---:|
 | Enrutamiento | 29 % | 75 % | 87,5 % |
-| Recall@3 | 67 % | 89 % | 96,6 % |
-| Cita correcta | 22 % | 78 % | 86,2 % |
+| Recall@3 | 67 % | 100 % | 93,1 % |
+| Cita correcta | 22 % | 78 % | 89,7 % |
 | Rechazos | 0 % | 80 % | 93,8 % |
 | Montos correctos | 100 % | 100 % | 100 % |
 

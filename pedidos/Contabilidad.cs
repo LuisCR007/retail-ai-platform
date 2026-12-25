@@ -36,8 +36,9 @@ public static class Contabilidad
         return ConAsiento(lineas, tasaIgv, venta: true) with { TotalLista = lista, DescuentoPct = pct };
     }
 
-    /// <summary>Nota de credito por devolucion: al precio de la venta original, sin devolver mas de lo vendido
-    /// (descontando devoluciones previas). Su asiento es el extorno exacto del de la venta.</summary>
+    /// <summary>Nota de credito por devolucion: al precio PAGADO, sin devolver mas de lo vendido (descontando devoluciones previas).
+    /// Regla de negocio (conocimiento/devoluciones.md): una devolucion parcial no recalcula el descuento de lo que el cliente conserva;
+    /// lo que se arriesga por pedido es como maximo el 10 % de lo conservado. Su asiento es el extorno exacto del de la venta.</summary>
     public static Calculo NotaCredito(IReadOnlyList<Item> devoluciones, IReadOnlyList<Linea> vendidas,
                                       IReadOnlyDictionary<string, int> yaDevuelto, decimal tasaIgv)
     {

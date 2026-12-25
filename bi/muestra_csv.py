@@ -27,6 +27,9 @@ def escribir(carpeta, nombre, columnas, filas):
         w.writerows(filas)
 
 
+DESCUENTO = {1: Decimal(0), 2: Decimal(3), 3: Decimal(5), 4: Decimal(8)}  # por productos distintos, igual que ReglasCanasta en pedidos/Contabilidad.cs
+
+
 def generar(carpeta, pedidos=400):
     rnd = random.Random(7)
     catalogo = json.loads((RAIZ / "catalogo" / "catalogo.json").read_text(encoding="utf-8"))[:60]
@@ -40,9 +43,10 @@ def generar(carpeta, pedidos=400):
         tienda = rnd.choice(TIENDAS)[0]
         fecha = inicio + timedelta(days=rnd.randrange(330), hours=rnd.randrange(8, 20))
         items = rnd.sample(catalogo, rnd.randint(1, 4))
+        rebaja = 1 - DESCUENTO[len(items)] / 100
         total = Decimal(0)
         for n, p in enumerate(items, 1):
-            cant, precio = rnd.randint(1, 5), D(p["precio"])
+            cant, precio = rnd.randint(1, 5), (D(p["precio"]) * rebaja).quantize(Decimal("0.01"), ROUND_HALF_UP)
             lin.append((i, n, p["sku"], cant, precio, precio * cant))
             total += precio * cant
             stock[(tienda, p["sku"])] = max(0, stock[(tienda, p["sku"])] - cant)
