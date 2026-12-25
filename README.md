@@ -65,6 +65,18 @@ cd asistente && py -3.12 -m venv .venv && .venv/Scripts/pip install -r requireme
 .venv/Scripts/python evaluar.py --bd postgresql://postgres@127.0.0.1:55432/postgres --esquema eval_local   # evaluacion.json (80 preguntas de desarrollo); exit 1 bajo umbral
 .venv/Scripts/python evaluar.py --bd postgresql://postgres@127.0.0.1:55432/postgres --esquema eval_local --reserva   # reserva.json si existe; informa, nunca frena
 ```
+
+**Resultado con 24 preguntas que nadie usó para ajustar** (`reserva.json`, escritas aparte; servicios simulados, sin LLM):
+
+| Métrica | Primera versión (palabras clave) | Versión actual (semántica) | Desarrollo (80, optimista) |
+|---|---:|---:|---:|
+| Enrutamiento | 29 % | 75 % | 87,5 % |
+| Recall@3 | 67 % | 89 % | 96,6 % |
+| Cita correcta | 22 % | 78 % | 86,2 % |
+| Rechazos | 0 % | 80 % | 93,8 % |
+| Montos correctos | 100 % | 100 % | 100 % |
+
+La primera versión marcaba 100 % en sus propias preguntas. Un clasificador entrenado con los mismos ejemplos (ridge sobre los embeddings) solo subía de 0,824 a 0,853 en validación cruzada: el límite es el modelo local, y el siguiente paso es uno mayor o un LLM para enrutar, no más ejemplos. Cuando se equivoca de agente, los montos siguen saliendo de los servicios.
 Carga de clientes simultáneos: `k6 run -e BASE=http://127.0.0.1:8080 -e VUS=50 carga/tienda.js` (ver `carga/capacidad.md`). SBOM SPDX por imagen: artefactos del job `cascada`. Amenazas: `docs/AMENAZAS.md`.
 
 ## Despliegue

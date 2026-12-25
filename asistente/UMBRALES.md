@@ -4,7 +4,7 @@ Valores vigentes: `UMBRALES` en `semantica.py`. Se reproducen con `python calibr
 
 ## Qué se usó y qué no
 - **Se usó** `evaluacion.json` (80 preguntas de desarrollo): las 36 originales más 44 que escribí yo para este trabajo (jerga peruana, frases sin la palabra técnica, productos sin stock, fuera de tema, multi-intención).
-- **No se usó** `reserva.json` (no está en el repo, no la busqué ni la adiviné). `evaluar.py --reserva` la mide si existe, guarda la variante con sufijo `-reserva` e imprime solo cifras agregadas (sin las preguntas que fallan) para no ajustar contra ella.
+- **No se usó** `reserva.json` (se agregó al repo después de fijar los umbrales). `evaluar.py --reserva` la mide si existe, guarda la variante con sufijo `-reserva` e imprime solo cifras agregadas (sin las preguntas que fallan) para no ajustar contra ella.
 - **Límite que importa:** las 44 preguntas nuevas, los ejemplos de `intenciones.json` y las «Preguntas típicas» los escribió la misma persona (yo) y varios los ajusté mirando qué fallaba en desarrollo (p. ej. añadí ejemplos de «fuera de alcance» de tipo consejo personal tras ver fallar uno, y emparejé los productos de «catálogo» y «canasta»). El número de desarrollo está sesgado a favor; la cifra honesta de generalización es la de la reserva.
 
 ## Cómo se eligió cada umbral
