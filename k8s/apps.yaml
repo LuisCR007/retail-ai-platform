@@ -1,4 +1,5 @@
-# Los tres servicios de un ambiente. La conexion a la base llega desde un Secret, nunca desde el manifiesto.
+# Los cuatro servicios de un ambiente. La conexion a la base llega desde un Secret, nunca desde el manifiesto.
+# La CPU pedida es reserva, no tope: el runner tiene 2 CPU para el sistema, los 3 ambientes y los pods extra de cada actualizacion.
 apiVersion: apps/v1
 kind: Deployment
 metadata: {name: buscador}
@@ -12,7 +13,7 @@ spec:
         - name: buscador
           image: tienda-buscador:ci
           imagePullPolicy: Never
-          resources: {requests: {cpu: 50m, memory: 32Mi}, limits: {memory: 128Mi}}
+          resources: {requests: {cpu: 25m, memory: 32Mi}, limits: {memory: 128Mi}}
           readinessProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 3}
           securityContext: {runAsNonRoot: true, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true}
 ---
@@ -38,7 +39,7 @@ spec:
           imagePullPolicy: Never
           env:
             - {name: BD, valueFrom: {secretKeyRef: {name: pedidos-bd, key: conexion}}}
-          resources: {requests: {cpu: 50m, memory: 96Mi}, limits: {memory: 256Mi}}
+          resources: {requests: {cpu: 25m, memory: 96Mi}, limits: {memory: 256Mi}}
           readinessProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 3}
           securityContext: {runAsNonRoot: true, allowPrivilegeEscalation: false}
 ---
@@ -91,7 +92,7 @@ spec:
             - {name: BUSCADOR_URL, value: "http://buscador"}
             - {name: PEDIDOS_URL, value: "http://pedidos"}
           # El modelo semantico (ONNX + indice en memoria) pesa ~0.7 GB medido en Windows; 1Gi de limite deja margen. Arranca en 30-60 s: de ahi el umbral de la sonda.
-          resources: {requests: {cpu: 200m, memory: 768Mi}, limits: {memory: 1Gi}}
+          resources: {requests: {cpu: 50m, memory: 768Mi}, limits: {memory: 1Gi}}
           # startupProbe: hasta 60 x 3 s = 180 s para cargar el modelo. Despues, readiness saca al pod del servicio rapido y liveness lo reinicia
           # si /health sigue en 503 unos 2 minutos (12 x 10 s; p. ej. la tabla `seccion` quedo vacia). No cura una base que desaparecio.
           startupProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 3, failureThreshold: 60}

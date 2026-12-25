@@ -175,4 +175,4 @@ jobs:
           for ns in dev test prod; do echo "$ns -> $(kubectl -n $ns get deploy/web -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="APP_VERSION")].value}' 2>/dev/null)"; done | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Diagnostico si algo fallo
         if: failure()
-        run: kubectl get pods -A; for ns in dev test prod; do for a in buscador pedidos web asistente; do kubectl -n $ns logs deploy/$a --tail=15 2>/dev/null || true; done; done
+        run: kubectl get pods -A; kubectl get events -A --field-selector type=Warning --sort-by=.lastTimestamp | tail -15 || true; for ns in dev test prod; do for a in buscador pedidos web asistente; do kubectl -n $ns logs deploy/$a --tail=15 2>/dev/null || true; done; done
