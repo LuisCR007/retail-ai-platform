@@ -2,12 +2,12 @@
 @media (prefers-color-scheme: dark) { :root { --fondo: #171512; --texto: #ece7dd; --acento: #fb923c; --borde: #3a352d; } }
 * { box-sizing: border-box; }
 body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--fondo); color: var(--texto); }
-header, main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+header, main, footer { max-width: 1100px; margin: 0 auto; padding: 16px; }
 h1 { margin: 0; color: var(--acento); }
 main { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; }
 @media (max-width: 760px) { main { grid-template-columns: minmax(0, 1fr); } }
 label { display: block; font-weight: 600; }
-input { width: 100%; padding: 10px 12px; font: inherit; border: 1px solid var(--borde); border-radius: 8px; background: transparent; color: inherit; }
+input, select { width: 100%; padding: 10px 12px; font: inherit; border: 1px solid var(--borde); border-radius: 8px; background: transparent; color: inherit; }
 ul.resultados { list-style: none; padding: 0; }
 ul.resultados li, .linea { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--borde); }
 ul.resultados li span, .linea span { flex: 1; min-width: 0; }
@@ -19,7 +19,7 @@ dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
 dd { margin: 0; text-align: right; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { text-align: left; padding: 4px; border-bottom: 1px solid var(--borde); }
-.nota { font-size: 14px; } .error { color: #dc2626; }
+.nota { font-size: 14px; } small { display: block; opacity: .75; } summary { cursor: pointer; padding: 12px 0; font-weight: 600; } footer { padding-bottom: 80px; } a { color: var(--acento); } .error { color: #dc2626; }
 button.abrir { position: fixed; right: 16px; bottom: 16px; background: var(--acento); color: #fff; }
 app-asesor section { position: fixed; right: 16px; bottom: 64px; width: min(380px, calc(100vw - 32px)); max-height: 70vh; overflow: auto; background: Canvas; border: 1px solid var(--borde); border-radius: 12px; padding: 12px; }
 ul.mensajes { list-style: none; padding: 0; } ul.mensajes li { padding: 6px 0; border-bottom: 1px solid var(--borde); } ul.mensajes .quien { font-weight: 600; }

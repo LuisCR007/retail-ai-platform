@@ -1,14 +1,16 @@
 import { Component, computed, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { Asesor, Producto } from './asesor';
+import { Contador } from './contador';
 
 interface Resultado { sku: string; nombre: string; precio: number; }
 interface LineaAsiento { cuenta: string; glosa: string; debe: number; haber: number; }
 interface Cotizacion { valorVenta: number; igv: number; total: number; totalLista: number; descuentoPct: number; asiento: LineaAsiento[]; }
+interface Linea { producto: Resultado; cantidad: number; }
 
 @Component({
   selector: 'app-root',
-  imports: [DecimalPipe, Asesor],
+  imports: [DecimalPipe, Asesor, Contador],
   template: `
     <header><h1>Ferretería</h1><p>Busca como escribes: con o sin tildes, con errores de tipeo.</p></header>
     <main>
@@ -25,8 +27,13 @@ interface Cotizacion { valorVenta: number; igv: number; total: number; totalList
       </section>
       <aside>
         <h2>Carrito ({{ unidades() }})</h2>
+        <label for="tienda">Recoger en</label>
+        <select id="tienda" (change)="elegirTienda($any($event.target).value)">
+          @for (t of tiendas; track t.id) { <option [value]="t.id">{{ t.nombre }}</option> }
+        </select>
         @for (l of carrito(); track l.producto.sku) {
-          <div class="linea"><span>{{ l.cantidad }} × {{ l.producto.nombre }}</span>
+          <div class="linea"><span>{{ l.cantidad }} × {{ l.producto.nombre }}
+              @if (stock()[l.producto.sku] !== undefined) { <small [class.error]="stock()[l.producto.sku] < l.cantidad">{{ stock()[l.producto.sku] }} disponibles</small> }</span>
             <button (click)="quitar(l.producto.sku)" [attr.aria-label]="'Quitar ' + l.producto.nombre">−</button></div>
         }
         @if (cotizacion(); as c) {
@@ -45,19 +52,32 @@ interface Cotizacion { valorVenta: number; igv: number; total: number; totalList
             <tbody>@for (a of p.asiento; track a.cuenta) {
               <tr><td>{{ a.cuenta }}</td><td>{{ a.glosa }}</td><td>{{ a.debe | number: '1.2-2' }}</td><td>{{ a.haber | number: '1.2-2' }}</td></tr>
             }</tbody></table>
+          <p><a [href]="'/api/pedidos/' + p.id + '/comprobante'" target="_blank" rel="noopener">Ver boleta electrónica (XML)</a></p>
+          <h3>¿Quieres devolver algo?</h3>
+          @for (l of p.lineas; track l.producto.sku) {
+            <div class="linea"><span>{{ l.cantidad }} × {{ l.producto.nombre }}</span>
+              <button [disabled]="enviando() || l.cantidad === 0" (click)="devolver(p.id, l.producto.sku)" [attr.aria-label]="'Devolver uno: ' + l.producto.nombre">Devolver uno</button></div>
+          }
+          @if (nota(); as n) { <p role="status">Nota de crédito N.° {{ n.id }} por <b>S/ {{ n.total | number: '1.2-2' }}</b>. El stock ya volvió a la tienda.</p> }
         }
         @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
       </aside>
     </main>
+    <footer><app-contador /></footer>
     <app-asesor (canasta)="agregarVarios($event)" />`,
 })
 export class App {
   consulta = signal('');
   resultados = signal<Resultado[]>([]);
   corregida = signal<string | null>(null);
-  carrito = signal<{ producto: Resultado; cantidad: number }[]>([]);
+  carrito = signal<Linea[]>([]);
   cotizacion = signal<Cotizacion | null>(null);
-  pedido = signal<{ id: number; asiento: LineaAsiento[] } | null>(null);
+  pedido = signal<{ id: number; asiento: LineaAsiento[]; lineas: Linea[] } | null>(null);
+  nota = signal<{ id: number; total: number } | null>(null);
+  // Las tres tiendas que crea pedidos/Libro.cs
+  readonly tiendas = [{ id: 'LIM01', nombre: 'Lima Centro' }, { id: 'LIM02', nombre: 'Lima Norte' }, { id: 'ARE01', nombre: 'Arequipa' }];
+  tienda = signal('LIM01');
+  stock = signal<Record<string, number>>({});
   enviando = signal(false);
   error = signal('');
   unidades = computed(() => this.carrito().reduce((n, l) => n + l.cantidad, 0));
@@ -96,10 +116,39 @@ export class App {
     this.cotizar();
   }
 
-  private items() { return { items: this.carrito().map(l => ({ sku: l.producto.sku, cantidad: l.cantidad })) }; }
+  elegirTienda(id: string) {
+    this.tienda.set(id);
+    this.stock.set({});
+    this.leerStock();
+  }
+
+  // Solo pregunta por lo que falta: agregar otra unidad no repite la consulta.
+  private async leerStock() {
+    const tienda = this.tienda();
+    for (const { producto: { sku } } of this.carrito()) {
+      if (this.stock()[sku] !== undefined) continue;
+      const r = await this.pedir(`/api/stock?tienda=${tienda}&sku=${encodeURIComponent(sku)}`);
+      if (tienda !== this.tienda()) return;   // cambió de tienda mientras esperaba
+      if (r) this.stock.set({ ...this.stock(), [sku]: r.disponible });
+    }
+  }
+
+  async devolver(id: number, sku: string) {
+    this.enviando.set(true);
+    const n = await this.pedir(`/api/pedidos/${id}/notas-credito`, { items: [{ sku, cantidad: 1 }] });
+    this.enviando.set(false);
+    const p = this.pedido();
+    if (!n || !p) return;
+    this.nota.set(n);
+    this.pedido.set({ ...p, lineas: p.lineas.map(l => l.producto.sku === sku ? { ...l, cantidad: l.cantidad - 1 } : l) });
+  }
+
+  private items() { return { tienda: this.tienda(), items: this.carrito().map(l => ({ sku: l.producto.sku, cantidad: l.cantidad })) }; }
 
   private async cotizar() {
     this.pedido.set(null);
+    this.nota.set(null);
+    this.leerStock();
     this.cotizacion.set(this.carrito().length ? await this.pedir('/api/cotizaciones', this.items()) : null);
   }
 
@@ -107,7 +156,7 @@ export class App {
     this.enviando.set(true);
     const p = await this.pedir('/api/pedidos', this.items(), { 'Idempotency-Key': this.clave });
     this.enviando.set(false);
-    if (p) { this.pedido.set(p); this.carrito.set([]); this.cotizacion.set(null); this.clave = crypto.randomUUID(); }
+    if (p) { this.pedido.set({ ...p, lineas: this.carrito() }); this.stock.set({}); this.carrito.set([]); this.cotizacion.set(null); this.clave = crypto.randomUUID(); }
   }
 
   private async pedir(url: string, cuerpo?: unknown, cabeceras: Record<string, string> = {}) {
