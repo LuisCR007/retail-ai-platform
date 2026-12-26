@@ -12,5 +12,6 @@ USER root
 RUN apk upgrade --no-cache
 USER 101
 COPY --from=build /src/dist/web/browser /usr/share/nginx/html
-COPY web/nginx.conf /etc/nginx/conf.d/default.conf
+ENV BUSCADOR_HOST=buscador PEDIDOS_HOST=pedidos ASISTENTE_HOST=asistente
+COPY web/nginx.conf /etc/nginx/templates/default.conf.template
 EXPOSE 8080

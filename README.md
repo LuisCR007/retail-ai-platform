@@ -8,7 +8,7 @@
 
 The business is fictitious and all data is synthetic. Code comments and detailed docs are in Spanish.
 
-[Business case](https://luiscr007.github.io/en/proyectos/retail/) · [Live dashboard](https://luckyreindeer1697.grafana.net/public-dashboards/27f4e6c6f55b4508bb0138fee474a119) · [Guía en español](docs/GUIA.md)
+**[Open the live store](https://tienda-mw5t276tlq-uc.a.run.app)** (sleeps when idle, so the first page can take up to a minute) · [Business case](https://luiscr007.github.io/en/proyectos/retail/) · [Live dashboard](https://luckyreindeer1697.grafana.net/public-dashboards/27f4e6c6f55b4508bb0138fee474a119) · [Guía en español](docs/GUIA.md)
 
 ## Architecture
 
@@ -27,7 +27,7 @@ flowchart LR
   K -.->|not deployed| S[(Snowflake)]
 ```
 
-Solid lines are deployed and tested in CI on every push. Dotted lines are optional pieces you can start on your own machine, except Snowflake, which is only validated.
+Solid lines run in production on Google Cloud and are tested in CI on every push. Dotted lines are optional pieces you can start on your own machine, except Snowflake, which is only validated.
 
 ## Where to look first
 
@@ -37,7 +37,8 @@ Solid lines are deployed and tested in CI on every push. Dotted lines are option
 | How do the books always balance? | [`pedidos/Contabilidad.cs`](pedidos/Contabilidad.cs) builds each entry; `El_balance_cuadra_despues_de_vender` checks the balance in a real PostgreSQL |
 | How is the AI kept from inventing prices? | [`asistente/grafo.py`](asistente/grafo.py): prices and discounts come only from `pedidos`; the LLM is optional and never writes offers |
 | How is the assistant measured? | [`asistente/evaluar.py`](asistente/evaluar.py) blocks the build below a threshold; [`asistente/UMBRALES.md`](asistente/UMBRALES.md) explains each one |
-| How does a bad release go back? | [`scripts/desplegar.sh`](scripts/desplegar.sh): a functional test in each environment, then verified rollback |
+| How is a bad release stopped? | [`scripts/nube.sh`](scripts/nube.sh): the candidate gets no traffic until it passes a customer test; [`scripts/desplegar.sh`](scripts/desplegar.sh) does the same with rollback in Kubernetes |
+| What stops a surprise bill? | [`infra/gcp/entrega_y_gasto.tf`](infra/gcp/entrega_y_gasto.tf): one instance at most, a limit per visitor, and a function that disconnects billing at the budget |
 | What could go wrong? | Threat model in [`docs/AMENAZAS.md`](docs/AMENAZAS.md), standards mapping in [`docs/NORMAS.md`](docs/NORMAS.md) |
 
 ## Measured results
@@ -50,9 +51,11 @@ Solid lines are deployed and tested in CI on every push. Dotted lines are option
 
 ## Delivery
 
-Each push runs the Rust, .NET, Angular and Python tests, Playwright, Terraform validation, a critical-vulnerability scan and an SBOM per image. It then deploys to dev → test → prod on Kubernetes (kind), with a load test before prod.
+Each push runs the Rust, .NET, Angular and Python tests, Playwright, Terraform validation, a critical-vulnerability scan and an SBOM per image. It then deploys to dev → test → prod on Kubernetes (kind), with a load test before prod. On `main`, the same images then go to Google Cloud.
 
-To see the rollback, run the workflow by hand with `simular_fallo_en=test`. The candidate then charges 19 % VAT instead of 18 %: it starts and reports healthy, and only the quote test catches it.
+**Production.** One Cloud Run service with four containers (only nginx receives traffic), PostgreSQL 17 on a private machine with a separate disk and daily snapshots, and passwords in Secret Manager. GitHub Actions signs in with a short-lived identity, so no cloud key is stored anywhere. Everything is Terraform in [`infra/gcp`](infra/gcp) and is sized for the free tier.
+
+To see a bad release stopped, run the workflow by hand with `simular_fallo_en=test` or `nube`. The candidate then charges 19 % VAT instead of 18 %: it starts and reports healthy, and only the quote test catches it.
 
 ## Run it
 
@@ -68,6 +71,7 @@ The assistant, the change data capture stack, n8n and BI are in [`docs/GUIA.md`]
 
 - This is a portfolio project. It has never served real customers.
 - The load test is a regression check with 20 customers on one CI machine. It does not measure maximum capacity.
-- Rollback restores configuration, not code, because all versions share one local image tag in CI.
-- The store has no user login, and the assistant has no per-customer rate limit.
+- In Kubernetes, rollback restores configuration, not code, because all versions share one local image tag in CI. In Google Cloud each version has its own image, so code goes back too.
+- Production has no high availability: one instance and one small database, to stay in the free tier. Budget data arrives hours late, so the spending cut-off is a safety net, not an exact limit.
+- The store has no user login. The limit per visitor is by IP address.
 - Snowflake is validated with `terraform validate` and never applied. n8n and Power BI files are checked by tests, not run in production.
