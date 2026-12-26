@@ -1,0 +1,85 @@
+# Tienda ferretera: buscador, pedidos y contabilidad automática
+
+Caso de portafolio con datos 100 % sintéticos (cadena ferretera ficticia, marcas inventadas).
+
+| Servicio | Lenguaje | Qué resuelve |
+|---|---|---|
+| `buscador/` | Rust (axum) | Búsqueda BM25 que tolera tildes, plurales y errores de tipeo ("talador" → "taladro"). |
+| `pedidos/` | .NET 10 (C#) + PostgreSQL | Cotiza y registra pedidos; el IGV se separa del precio y cada venta genera su asiento de partida doble (PCGE 1212 / 40111 / 70121) y descuenta stock de su tienda en la misma transacción. Notas de crédito con extorno y reposición de stock. Boleta electrónica en UBL 2.1 (sin firma: la firma y el envío los hace un OSE). |
+| `web/` | Angular 22 + nginx | Tienda: buscar, carrito, cotización y compra protegida contra doble clic (Idempotency-Key). |
+
+## Reglas que el código garantiza (y la prueba que lo comprueba)
+- El precio lo pone el catálogo, nunca el cliente: `El_precio_lo_pone_el_catalogo_no_el_cliente`.
+- El IGV incluido se separa una sola vez sobre el total: `Separa_el_IGV_incluido_y_el_asiento_cuadra`.
+- Un doble clic no cobra dos veces: `Un_doble_clic_no_cobra_dos_veces`.
+- El balance de comprobación cuadra en PostgreSQL: `El_balance_cuadra_despues_de_vender` y `CHECK` en el esquema.
+- No se devuelve más de lo vendido y devolver repone stock: `Devolver_repone_stock_y_el_libro_sigue_cuadrando`.
+- Sin stock no se vende ni se toca nada: `Sin_stock_no_se_vende_ni_se_toca_nada`.
+- La boleta UBL suma exactamente el total: `La_boleta_electronica_cuadra_con_el_pedido`.
+- Errores de tipeo corregidos: `corrige_errores_de_tipeo_y_tildes`.
+
+## Correr en local
+```bash
+cd buscador && cargo test                      # Rust
+PRUEBAS_BD="Host=...;Database=...;Username=...;Password=..." dotnet test --project pedidos.tests   # base de prueba, nunca productiva
+cd web && npm ci && npx ng build
+```
+
+## Recomendaciones de canasta
+
+El generador crea 200 000 compras sintéticas con semilla fija. Por ejemplo, combina pintura con accesorios y tubos PVC con codos de la misma medida o cinta de teflón. El modelo cuenta pares de SKU en 160 000 compras. Conserva los que aparecen juntos al menos diez veces y tienen lift mayor que 1 (coinciden más de lo esperado por azar). Para cada SKU devuelve hasta cinco productos ordenados por confianza, la proporción de sus compras que incluye al otro producto.
+
+En las 40 000 compras reservadas, el primer SKU es la consulta y los demás son relevantes. Hit-rate@5 mide la fracción de consultas con algún acierto y NDCG@5 premia los aciertos en los primeros puestos. El script imprime ambas métricas en JSON y termina con código 1 si alguna no supera a los más vendidos del entrenamiento.
+
+Desde la raíz, en PowerShell:
+
+```powershell
+python recomendador/generar_canastas.py
+python recomendador/entrenar.py
+$env:CATALOGO = "catalogo/catalogo.json"
+$env:RECOMENDACIONES = "recomendador/recomendaciones.json"
+cargo run --manifest-path buscador/Cargo.toml
+```
+
+Consulta `GET http://127.0.0.1:8080/recomendaciones/FER-00001`. El buscador carga el archivo al arrancar (por defecto, `recomendaciones.json` en el directorio de ejecución). Devuelve un arreglo de productos, vacío si el SKU carece de reglas, o HTTP 404 si el SKU no existe.
+
+## Pruebas E2E, automatización, BI y normas
+
+- **Playwright** (`web/e2e/`): flujo de compra completo y accesibilidad básica con las APIs simuladas (`page.route`), sin backend. `cd web && npm ci && npx ng build && npx playwright install chromium && npx playwright test --project=simulado`. Contra un despliegue real (solo lectura): `BASE_URL=http://host npx playwright test --project=real`. En CI: job `web-e2e`.
+- **n8n** (`automatizacion/n8n/`): alerta de stock bajo y seguimiento postventa. `N8N_DB_PASSWORD=<tu clave local> docker compose -f docker-compose.n8n.yml up` (n8n sobre su propio PostgreSQL; solo 127.0.0.1:5678; flujos inactivos al importar). Destinos por variable: `PEDIDOS_URL`, `STOCK_CONSULTAS` (`LIM01:FER-00001,...`), `STOCK_UMBRAL`, `REPOSICION_WEBHOOK_URL`, `RESENA_WEBHOOK_URL`. Prueba: `python automatizacion/n8n/test_flujos.py`.
+- **Power BI** (`bi/`): modelo TMDL + medidas DAX. `python bi/muestra_csv.py` y abrir `bi/powerbi/Tienda.pbip` (ver `bi/README.md`).
+- **CDC → Snowflake** (`cdc/`, `infra/snowflake/`): PostgreSQL (`wal_level=logical`) → Debezium → Kafka (KRaft) → Snowflake Kafka Connector (Snowpipe Streaming). Local: `cp cdc/.env.example cdc/.env`, `docker compose -f cdc/docker-compose.cdc.yml --env-file cdc/.env up -d` y registrar cada conector con `curl -X POST -H 'Content-Type: application/json' --data @cdc/conectores/postgres-pedidos.json 127.0.0.1:8083/connectors` (apunta `BD` de pedidos a `127.0.0.1:55433` para generar eventos; el esquema debe existir antes del conector). El sink de Snowflake solo se registra con una cuenta propia y sus variables `SNOWFLAKE_*` en `cdc/.env`. Todo en 127.0.0.1; las credenciales solo por variables (`${env:...}`). Snowflake como código: `infra/snowflake/` (Terraform, **no aplicado**: lo corre el dueño de la cuenta) con vistas en `infra/snowflake/sql/` y costos en `infra/snowflake/COSTOS.md`. Pruebas: `python -m pytest cdc`; en CI, `terraform fmt`/`validate` sin backend (job `snowflake-terraform`).
+- **Redis** (`pedidos/CacheStock.cs`): caché de `GET /stock` con TTL corto (`CACHE_TTL_SEGUNDOS`, 30 por defecto), invalidada al crear un pedido o una nota de crédito. Se activa con `REDIS=127.0.0.1:6379`; sin la variable, o con Redis caído, el servicio responde igual leyendo PostgreSQL. `POST /pedidos` acepta un `cliente` sintético opcional (`CLI-0007`).
+- **RFM y marketing** (`marketing/rfm.py`): `DATABASE_URL=postgresql://... python marketing/rfm.py --csv rfm.csv --json marketing/salida/segmentos.json` (recencia, frecuencia, monto → segmento: campeón, leal, reciente, en riesgo, dormido, regular). El flujo n8n de postventa lee ese JSON y elige el mensaje según el segmento (el webhook de pedido creado debe incluir `cliente`). Requiere `pip install "psycopg[binary]==3.3.9"`. Prueba: `python -m pytest marketing`.
+- **Normas** (`docs/NORMAS.md`): práctica → norma → evidencia, sin certificaciones.
+
+## Asistente de ventas (`asistente/`)
+
+`POST /asistente` `{mensaje, tienda?, cliente?}` → `{respuesta, agentes, fuentes, productos, oferta?, traza_id}` (FastAPI + LangGraph + PostgreSQL).
+Primero una barrera rechaza órdenes de saltarse reglas, suplantar un cargo para exigir descuento o pedir la configuración interna. Después un **enrutador semántico** (embeddings locales con `fastembed`, modelo `paraphrase-multilingual-MiniLM-L12-v2`, sin llamadas de red ni pagadas al ejecutar) compara el mensaje con ejemplos por intención (`asistente/intenciones.json`; para políticas, las secciones y «Preguntas típicas» de `asistente/conocimiento/*.md`, que se indexan pero no se muestran) y manda la consulta a **catálogo** (buscador; descarta los productos poco parecidos al mensaje), **ofertas** (recomendaciones con stock → cotización; el descuento por canasta (3 / 5 / 8 / 10 % con 2 / 3 / 4 / 5+ productos distintos) lo calcula y cobra `pedidos`, el asistente solo lo muestra: lista, porcentaje, ahorro y total final) y/o **políticas** (búsqueda híbrida: vectores en memoria + texto completo de PostgreSQL, fusión RRF, con cita). Bajo un umbral, o si gana «fuera de alcance», responde con amabilidad, deriva a una persona y no muestra productos. Dos agentes solo si cada cláusula del mensaje supera un umbral alto con ventaja. Un redactor arma la respuesta.
+Precios, stock, totales y descuentos salen solo de los servicios (`pedidos` es la única fuente del descuento): el LLM (opcional, `ANTHROPIC_API_KEY`, modelo `claude-haiku-5-5`) solo redacta políticas, nunca ofertas ni productos (plantilla siempre), y si en una frase trae un número que no está en el documento que esa frase cita, o una cita que no existe, se usa la plantilla. Si falla guardar la traza, la respuesta se entrega igual (con log). Sin clave todo funciona con reglas y plantillas. Si no hay evidencia sobre el umbral, dice que no sabe y ofrece pasar a una persona. `GET /health` responde 503 si el conocimiento no está cargado. Los vectores viven en la memoria de cada réplica (el siguiente paso sería pgvector); el pod pide ~0,7 GB. Cómo se eligieron los umbrales: `asistente/UMBRALES.md`.
+
+```bash
+cd asistente && py -3.12 -m venv .venv && .venv/Scripts/pip install -r requirements-dev.txt   # en Linux: .venv/bin/pip
+.venv/Scripts/python -m pytest -q                        # PostgreSQL local en 127.0.0.1:55432 (o PRUEBAS_DATABASE_URL); servicios simulados
+.venv/Scripts/python evaluar.py --bd postgresql://postgres@127.0.0.1:55432/postgres --esquema eval_local   # evaluacion.json (80 preguntas de desarrollo); exit 1 bajo umbral
+.venv/Scripts/python evaluar.py --bd postgresql://postgres@127.0.0.1:55432/postgres --esquema eval_local --reserva   # reserva.json si existe; informa, nunca frena
+```
+
+**Resultado con 24 preguntas que nadie usó para ajustar** (`reserva.json`, escritas aparte; servicios simulados, sin LLM):
+
+| Métrica | Primera versión (palabras clave) | Versión actual (semántica) | Desarrollo (80, optimista) |
+|---|---:|---:|---:|
+| Enrutamiento | 29 % | 75 % | 87,5 % |
+| Recall@3 | 67 % | 100 % | 93,1 % |
+| Cita correcta | 22 % | 78 % | 89,7 % |
+| Rechazos | 0 % | 80 % | 93,8 % |
+| Montos correctos | 100 % | 100 % | 100 % |
+
+La primera versión marcaba 100 % en sus propias preguntas. Un clasificador entrenado con los mismos ejemplos (ridge sobre los embeddings) solo subía de 0,824 a 0,853 en validación cruzada: el límite es el modelo local, y el siguiente paso es uno mayor o un LLM para enrutar, no más ejemplos. Cuando se equivoca de agente, los montos siguen saliendo de los servicios.
+Carga de clientes simultáneos: `k6 run -e BASE=http://127.0.0.1:8080 -e VUS=50 carga/tienda.js` (ver `carga/capacidad.md`). SBOM SPDX por imagen: artefactos del job `cascada`. Amenazas: `docs/AMENAZAS.md`.
+
+## Despliegue
+`.github/workflows/cascada.yml`: pruebas de los servicios (Rust, .NET, Angular, asistente) → imágenes sin CVE críticas (Trivy) → Kubernetes (kind) dev → test → prod.
+En cada ambiente se prueba como un cliente (buscar con error de tipeo, cotizar, leer el balance) y, si falla, **rollback automático verificado de la configuración**. Límite: todas las versiones usan la misma imagen local `tienda-*:ci` (`imagePullPolicy: Never`), así que `kubectl rollout undo` restaura la plantilla del despliegue (`APP_VERSION`, `IGV_TASA`…), no el código: una imagen rota seguiría rota. Revertir código exigiría imágenes etiquetadas por versión y `kubectl set image` (no se hizo: no se pudo probar con kind). En kind el asistente corre con 1 réplica por ambiente (memoria del runner).
+Para verlo: *Run workflow* con `simular_fallo_en=test` (la candidata aplica un IGV de 19 %).
