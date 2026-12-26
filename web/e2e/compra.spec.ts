@@ -10,6 +10,12 @@ const asiento = [
 async function simularApis(page: Page) {
   await page.route('**/api/buscar?*', r => r.fulfill({ json: { corregida: 'taladro percutor', resultados: [taladro] } }));
   await page.route('**/api/cotizaciones', r => r.fulfill({ json: { valorVenta: 100, igv: 18, total: 118, asiento: [] } }));
+  await page.route('**/api/stock?*', r => r.fulfill({ json: { disponible: r.request().url().includes('tienda=ARE01') ? 0 : 12 } }));
+  await page.route('**/api/balance', r => r.fulfill({ json: { cuentas: [{ cuenta: '1212', debe: 118, haber: 0 }, { cuenta: '70121', debe: 0, haber: 100 }, { cuenta: '40111', debe: 0, haber: 18 }], cuadra: true } }));
+  await page.route('**/api/pedidos/4321/notas-credito', r => {
+    expect(r.request().postDataJSON()).toEqual({ items: [{ sku: taladro.sku, cantidad: 1 }] });
+    return r.fulfill({ status: 201, json: { id: 7, total: 118, asiento: [] } });
+  });
   await page.route('**/api/pedidos', r => {
     expect(r.request().headers()['idempotency-key']).toBeTruthy();
     return r.fulfill({ status: 201, json: { id: 4321, total: 118, asiento } });
@@ -43,4 +49,31 @@ test('accesibilidad básica: roles y etiquetas', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Quitar Taladro percutor 650W' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Comprar' })).toBeEnabled();
   await expect(page.locator('html')).toHaveAttribute('lang', /\w+/);
+});
+
+test('elegir tienda muestra su stock, y se compra en esa tienda y se devuelve', async ({ page }) => {
+  await simularApis(page);
+  await page.goto('/');
+  await page.getByLabel('Buscar producto').fill('taladro');
+  await page.getByRole('button', { name: 'Agregar Taladro percutor 650W' }).click();
+  await expect(page.getByText('12 disponibles')).toBeVisible();
+  await page.getByLabel('Recoger en').selectOption('ARE01');
+  await expect(page.getByText('0 disponibles')).toHaveClass('error');
+  await page.getByLabel('Recoger en').selectOption('LIM02');
+  await expect(page.getByText('12 disponibles')).toBeVisible();
+  const pedido = page.waitForRequest('**/api/pedidos');
+  await page.getByRole('button', { name: 'Comprar' }).click();
+  expect((await pedido).postDataJSON().tienda).toBe('LIM02');
+  const devolver = page.getByRole('button', { name: 'Devolver uno: Taladro percutor 650W' });
+  await devolver.click();
+  await expect(page.getByText('Nota de crédito N.° 7')).toContainText('S/ 118.00');
+  await expect(devolver).toBeDisabled();
+});
+
+test('el panel del contador muestra el balance en vivo', async ({ page }) => {
+  await simularApis(page);
+  await page.goto('/');
+  await page.getByText('Panel del contador').click();
+  await expect(page.getByRole('cell', { name: 'IGV por pagar' })).toBeVisible();
+  await expect(page.getByText('El libro cuadra')).toBeVisible();
 });
