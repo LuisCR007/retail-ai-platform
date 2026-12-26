@@ -51,9 +51,10 @@ async fn main() {
         }))
         .with_state(app)
         .merge(recomendaciones);
-    let escucha = tokio::net::TcpListener::bind("0.0.0.0:8080")
+    let puerto = std::env::var("PUERTO").unwrap_or_else(|_| "8080".into());
+    let escucha = tokio::net::TcpListener::bind(format!("0.0.0.0:{puerto}"))
         .await
-        .expect("puerto 8080 ocupado");
+        .expect("puerto ocupado");
     axum::serve(escucha, rutas)
         .await
         .expect("servidor detenido");

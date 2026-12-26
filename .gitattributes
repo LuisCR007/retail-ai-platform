@@ -1,0 +1,3 @@
+# la maquina de la base y los runners ejecutan estos archivos: con fin de linea de Windows no arrancan
+*.sh text eol=lf
+*.tftpl text eol=lf

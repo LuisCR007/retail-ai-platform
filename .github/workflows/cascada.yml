@@ -1,12 +1,12 @@
 # Cascada dev -> test -> prod de la tienda (Rust, .NET, Angular) sobre PostgreSQL en Kubernetes (kind),
-# con rollback automatico en cada ambiente, tambien en test.
+# con rollback automatico en cada ambiente, tambien en test. En main, las mismas imagenes pasan despues a Google Cloud (scripts/nube.sh).
 name: cascada
 on:
   push: {branches: [main]}
   pull_request:
   workflow_dispatch:
     inputs:
-      simular_fallo_en: {description: "Ambiente donde pedidos candidata aplica un IGV equivocado", type: choice, options: [ninguno, dev, test, prod], default: ninguno}
+      simular_fallo_en: {description: "Ambiente donde pedidos candidata aplica un IGV equivocado", type: choice, options: [ninguno, dev, test, prod, nube], default: ninguno}
 permissions: {contents: read}
 concurrency: {group: "cascada-${{ github.ref }}", cancel-in-progress: false}
 jobs:
@@ -77,6 +77,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Conectores CDC (sin secretos) y RFM contra PostgreSQL
         run: pip install pytest==9.1.1 "psycopg[binary]==3.3.9" && python -m pytest cdc marketing automatizacion -q
+  nube-terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with: {terraform_version: "1.17.3"}
+      - run: terraform fmt -check -recursive && terraform init -backend=false -input=false && terraform validate
+        working-directory: infra/gcp
+      - name: El freno de gasto solo corta al llegar al tope
+        run: pip install -q pytest==9.1.1 -r infra/gcp/freno/requirements.txt && python -m pytest -q infra/gcp/freno
   snowflake-terraform:
     runs-on: ubuntu-latest
     defaults: {run: {working-directory: infra/snowflake}}
@@ -110,9 +120,10 @@ jobs:
       - name: Reserva (informa, no frena; sin reserva.json no hace nada)
         run: .venv/bin/python evaluar.py --bd "$PRUEBAS_DATABASE_URL" --esquema eval_ci --reserva
   cascada:
-    needs: [buscador-rust, pedidos-dotnet, web-angular, web-e2e, automatizacion-y-bi, cdc-marketing, snowflake-terraform, asistente-python]
+    needs: [buscador-rust, pedidos-dotnet, web-angular, web-e2e, automatizacion-y-bi, cdc-marketing, nube-terraform, snowflake-terraform, asistente-python]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions: {contents: read, id-token: write}   # identidad de corta vida para Google Cloud: no hay claves guardadas
     env:
       VERSION: ${{ github.sha }}
       FALLO: ${{ inputs.simular_fallo_en || 'ninguno' }}
@@ -168,6 +179,22 @@ jobs:
             -e BASE=http://127.0.0.1:18999 -e VUS="$VUS" -e DURACION="$DURACION" /carga/tienda.js
       - name: prod
         run: bash scripts/desplegar.sh prod "$VERSION" "$([ "$FALLO" = prod ] && echo true || echo false)"
+      - name: Identidad en Google Cloud
+        if: github.ref == 'refs/heads/main'
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: projects/314862775135/locations/global/workloadIdentityPools/github/providers/actions
+          service_account: despliegue@portafolio-prod-0bbce9.iam.gserviceaccount.com
+      - name: nube
+        if: github.ref == 'refs/heads/main'
+        env: {PROYECTO: portafolio-prod-0bbce9, REGION: us-central1}
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          for s in buscador pedidos web asistente; do
+            docker tag "tienda-$s:ci" "$REGION-docker.pkg.dev/$PROYECTO/apps/$s:$VERSION"
+            docker push -q "$REGION-docker.pkg.dev/$PROYECTO/apps/$s:$VERSION"
+          done
+          bash scripts/nube.sh "$VERSION" "$([ "$FALLO" = nube ] && echo true || echo false)"
       - name: Estado final por ambiente
         if: always()
         run: |

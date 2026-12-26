@@ -80,6 +80,20 @@ La primera versión marcaba 100 % en sus propias preguntas. Un clasificador entr
 Carga de clientes simultáneos: `k6 run -e BASE=http://127.0.0.1:8080 -e VUS=50 carga/tienda.js` (ver `carga/capacidad.md`). SBOM SPDX por imagen: artefactos del job `cascada`. Amenazas: `docs/AMENAZAS.md`.
 
 ## Despliegue
+### Google Cloud (producción)
+`infra/gcp` (Terraform) crea un servicio de Cloud Run con los 4 contenedores (solo nginx recibe tráfico; los demás escuchan en localhost), PostgreSQL 17 en una e2-micro sin IP pública con disco aparte y copia diaria de 7 días, claves en Secret Manager, identidad de GitHub sin claves (Workload Identity Federation) y el freno de gasto.
+
+`scripts/nube.sh` publica las mismas imágenes que aprobó la cascada: candidata sin tráfico → prueba como cliente en su propia URL → 100 % del tráfico → verificación → vuelta a la revisión anterior si algo falla.
+
+| Riesgo | Control |
+|---|---|
+| Factura inesperada | Máximo 1 instancia, límite por visitante (10 lecturas/s, 30 escrituras/min) y función que desconecta la facturación al llegar al tope. El dato de gasto llega con horas de retraso |
+| Pérdida de datos | Disco con `prevent_destroy` y copia diaria |
+| Versión mala | `simular_fallo_en=nube`: arranca sana con IGV de 19 % y la prueba la detiene antes de recibir clientes |
+
+**Operación.** Registros: `gcloud logging read 'resource.labels.service_name="tienda"'`. Volver a una versión: `gcloud run services update-traffic tienda --to-revisions <revisión>=100`. Si el freno actuó, revisar la causa en Facturación y volver a vincular la cuenta. Agregar un servicio con su propia base: sumarlo a `con_base` en `terraform.tfvars`, aplicar y reiniciar la máquina `postgres` (crea el usuario y la base al arrancar). Restaurar datos: crear un disco desde la última copia de `postgres-datos` y reemplazarlo en la máquina.
+
+### Kubernetes (kind) en cada push
 `.github/workflows/cascada.yml`: pruebas de los servicios (Rust, .NET, Angular, asistente) → imágenes sin CVE críticas (Trivy) → Kubernetes (kind) dev → test → prod.
 En cada ambiente se prueba como un cliente (buscar con error de tipeo, cotizar, leer el balance) y, si falla, **rollback automático verificado de la configuración**. Límite: todas las versiones usan la misma imagen local `tienda-*:ci` (`imagePullPolicy: Never`), así que `kubectl rollout undo` restaura la plantilla del despliegue (`APP_VERSION`, `IGV_TASA`…), no el código: una imagen rota seguiría rota. Revertir código exigiría imágenes etiquetadas por versión y `kubectl set image` (no se hizo: no se pudo probar con kind). En kind el asistente corre con 1 réplica por ambiente (memoria del runner).
 Para verlo: *Run workflow* con `simular_fallo_en=test` (la candidata aplica un IGV de 19 %).

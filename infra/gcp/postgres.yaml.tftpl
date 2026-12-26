@@ -1,0 +1,61 @@
+#cloud-config
+# Container-Optimized OS: /etc se rehace en cada arranque, los datos viven en el disco aparte.
+write_files:
+  - path: /etc/postgres/crear.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      # Cada servicio tiene su base y su usuario: el asistente no puede leer los pedidos.
+      # Corre en cada arranque: crea lo que falte y aplica la clave vigente. La clave entra por stdin para no quedar en la lista de procesos.
+      set -e
+      until docker exec postgres pg_isready -q -h 127.0.0.1 -U postgres; do sleep 2; done
+      for u in ${usuarios}; do
+        docker exec -i postgres psql -q -v ON_ERROR_STOP=1 -U postgres <<SQL
+      SELECT 'CREATE ROLE $u LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '$u') \gexec
+      ALTER ROLE $u PASSWORD '$(cat /run/claves/$u)';
+      SELECT 'CREATE DATABASE $u OWNER $u' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '$u') \gexec
+      REVOKE CONNECT ON DATABASE $u FROM PUBLIC;
+      SQL
+      done
+      echo "bases listas: ${usuarios}"
+  - path: /etc/postgres/arrancar.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      export HOME=/var/lib/pg-home; mkdir -p $HOME /mnt/disks/datos /run/claves; chmod 711 /run/claves
+      d=/dev/disk/by-id/google-datos
+      blkid $d >/dev/null || mkfs.ext4 -q -L datos $d
+      mountpoint -q /mnt/disks/datos || mount -o nosuid,nodev $d /mnt/disks/datos
+      ficha=$(curl -sf -H 'Metadata-Flavor: Google' http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token | sed 's/.*"access_token":"\([^"]*\)".*/\1/')
+      for s in ${usuarios}; do
+        curl -sf -H "Authorization: Bearer $ficha" "https://secretmanager.googleapis.com/v1/projects/${proyecto}/secrets/pg-$s/versions/latest:access" \
+          | sed -n 's/.*"data": *"\([^"]*\)".*/\1/p' | base64 -d > /run/claves/$s
+        chown 70 /run/claves/$s; chmod 400 /run/claves/$s
+      done
+      # el superusuario solo entra por el socket local: su clave nace aqui y no sale de la maquina
+      [ -s /run/claves/postgres ] || { head -c 24 /dev/urandom | base64 > /run/claves/postgres; chown 70 /run/claves/postgres; chmod 400 /run/claves/postgres; }
+      docker-credential-gcr configure-docker --registries=${region}-docker.pkg.dev
+      docker rm -f postgres 2>/dev/null || true
+      exec docker run --rm --name postgres --network host --shm-size 128m \
+        -v /mnt/disks/datos/pg:/var/lib/postgresql/data -v /run/claves:/claves:ro \
+        -e POSTGRES_PASSWORD_FILE=/claves/postgres -e PGDATA=/var/lib/postgresql/data/17 \
+        ${region}-docker.pkg.dev/${proyecto}/dockerhub/library/postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325 \
+        -c shared_buffers=96MB -c max_connections=50 -c log_min_duration_statement=1000
+  - path: /etc/systemd/system/postgres.service
+    content: |
+      [Unit]
+      After=docker.service network-online.target
+      Wants=docker.service network-online.target
+      [Service]
+      ExecStart=/etc/postgres/arrancar.sh
+      ExecStartPost=/etc/postgres/crear.sh
+      TimeoutStartSec=300
+      ExecStop=/usr/bin/docker stop -t 30 postgres
+      Restart=always
+      RestartSec=15
+runcmd:
+  # el cortafuegos de COS descarta lo que entra salvo SSH; el de la VPC ya limita 5432 a la subred
+  - iptables -A INPUT -p tcp --dport 5432 -s 10.10.0.0/24 -j ACCEPT
+  - systemctl daemon-reload
+  - systemctl start --no-block postgres
