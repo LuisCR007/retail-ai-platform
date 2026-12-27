@@ -54,6 +54,7 @@ espera 60 curl -fsS http://127.0.0.1:5678/healthz
 jq '.id="stockbajoprueba1" | .nodes[0].parameters.rule.interval=[{"field":"seconds","secondsInterval":5}]' automatizacion/n8n/alerta-stock-bajo.json > "$tmp/flujo.json"
 n8n exec -T n8n sh -c 'cat > /tmp/flujo.json && n8n import:workflow --input=/tmp/flujo.json && n8n publish:workflow --id=stockbajoprueba1' < "$tmp/flujo.json"
 n8n restart n8n
-espera 60 test -s "$avisos"
+[ "$(stock FER-00002)" -ge "$STOCK_UMBRAL" ] || { echo "::error::el producto de control ya estaba bajo"; exit 1; }
+espera 60 sh -c "[ \$(wc -l < '$avisos') -ge 3 ]"   # tres vueltas: da tiempo a que un aviso equivocado aparezca
 jq -se 'all(.[]; .sku=="FER-00001" and .aviso=="stock bajo")' "$avisos" >/dev/null || { echo "::error::aviso equivocado"; cat "$avisos"; exit 1; }
 echo "ok  n8n aviso solo del producto que bajo: $(head -1 "$avisos")"

@@ -74,4 +74,4 @@ The assistant, the change data capture stack, n8n and BI are in [`docs/GUIA.md`]
 - In Kubernetes, rollback restores configuration, not code, because all versions share one local image tag in CI. In Google Cloud each version has its own image, so code goes back too.
 - Production has no high availability: one instance and one small database, to stay in the free tier. Budget data arrives hours late, so the spending cut-off is a safety net, not an exact limit.
 - The store has no user login. The limit per visitor is by IP address.
-- Snowflake is validated with `terraform validate` and never applied. n8n and Power BI files are checked by tests, not run in production.
+- Snowflake is validated with `terraform validate` and never applied. Power BI files are checked by tests, not published. Debezium, Kafka and n8n run for real in the pipeline ([`integraciones/prueba.sh`](integraciones/prueba.sh): one purchase must reach Kafka and trigger the low-stock notice), but they are not part of production.
