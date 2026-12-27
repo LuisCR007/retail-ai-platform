@@ -64,6 +64,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Flujos n8n (estructura, sin secretos) y muestra sintetica del BI
         run: python3 automatizacion/n8n/test_flujos.py && python3 bi/test_muestra.py
+  integraciones-reales:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Una compra llega a Kafka (Debezium) y n8n avisa el stock bajo
+        run: bash integraciones/prueba.sh
   cdc-marketing:
     runs-on: ubuntu-latest
     services:
@@ -120,7 +127,7 @@ jobs:
       - name: Reserva (informa, no frena; sin reserva.json no hace nada)
         run: .venv/bin/python evaluar.py --bd "$PRUEBAS_DATABASE_URL" --esquema eval_ci --reserva
   cascada:
-    needs: [buscador-rust, pedidos-dotnet, web-angular, web-e2e, automatizacion-y-bi, cdc-marketing, nube-terraform, snowflake-terraform, asistente-python]
+    needs: [buscador-rust, pedidos-dotnet, web-angular, web-e2e, automatizacion-y-bi, integraciones-reales, cdc-marketing, nube-terraform, snowflake-terraform, asistente-python]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions: {contents: read, id-token: write}   # identidad de corta vida para Google Cloud: no hay claves guardadas

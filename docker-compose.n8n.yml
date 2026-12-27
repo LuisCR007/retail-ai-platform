@@ -5,6 +5,7 @@ services:
   n8n:
     image: docker.n8n.io/n8nio/n8n:2.50.7
     ports: ["127.0.0.1:5678:5678"]
+    extra_hosts: ["host.docker.internal:host-gateway"]  # en Linux ese nombre no existe solo
     environment:
       N8N_HOST: 127.0.0.1
       N8N_SECURE_COOKIE: "false"       # solo local sobre http
