@@ -89,6 +89,7 @@ Carga de clientes simultáneos: `k6 run -e BASE=http://127.0.0.1:8080 -e VUS=50 
 |---|---|
 | Factura inesperada | Máximo 1 instancia, límite por visitante (10 lecturas/s, 30 escrituras/min) y función que desconecta la facturación al llegar al tope. El dato de gasto llega con horas de retraso |
 | Pérdida de datos | Disco con `prevent_destroy` y copia diaria |
+| Primera visita lenta (hasta 45 s) o caída sin aviso | Visita de control cada 10 minutos desde 3 regiones (`google_monitoring_uptime_check_config`), dentro de lo gratuito |
 | Versión mala | `simular_fallo_en=nube`: arranca sana con IGV de 19 % y la prueba la detiene antes de recibir clientes |
 
 **Operación.** Registros: `gcloud logging read 'resource.labels.service_name="tienda"'`. Volver a una versión: `gcloud run services update-traffic tienda --to-revisions <revisión>=100`. Si el freno actuó, revisar la causa en Facturación y volver a vincular la cuenta. Agregar un servicio con su propia base: sumarlo a `con_base` en `terraform.tfvars`, aplicar y reiniciar la máquina `postgres` (crea el usuario y la base al arrancar). Restaurar datos: crear un disco desde la última copia de `postgres-datos` y reemplazarlo en la máquina.
