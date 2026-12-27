@@ -47,6 +47,7 @@ Solid lines run in production on Google Cloud and are tested in CI on every push
 |---|---|---|
 | Assistant on 24 questions never used for tuning | Correct amounts 100 %, right document found (recall@3) 100 %, routing 75 %, refusals 80 % | [`docs/GUIA.md`](docs/GUIA.md) |
 | 20 simultaneous customers for 30 s | 1,007 requests, 0 errors; p95 is 7 ms for search and 54 ms for checkout | [`carga/capacidad.md`](carga/capacidad.md) |
+| Amazon EKS: 150 simultaneous customers for 3 minutes while a node is removed | 44,513 requests, 0 errors; p95 is 3 ms for search and 38 ms for checkout | [`infra/aws/probar.sh`](infra/aws/probar.sh) |
 | Recommendations | Trained on 160,000 synthetic baskets; the script fails if it does not beat best sellers on 40,000 held-out ones | [`recomendador/entrenar.py`](recomendador/entrenar.py) |
 
 ## Delivery
@@ -54,6 +55,8 @@ Solid lines run in production on Google Cloud and are tested in CI on every push
 Each push runs the Rust, .NET, Angular and Python tests, Playwright, Terraform validation, a critical-vulnerability scan and an SBOM per image. It then deploys to dev → test → prod on Kubernetes (kind), with a load test before prod. On `main`, the same images then go to Google Cloud.
 
 **Production.** One Cloud Run service with four containers (only nginx receives traffic), PostgreSQL 17 on a private machine with a separate disk and daily snapshots, and passwords in Secret Manager. GitHub Actions signs in with a short-lived identity, so no cloud key is stored anywhere. Everything is Terraform in [`infra/gcp`](infra/gcp) and is sized for the free tier.
+
+**AWS rehearsal.** [`infra/aws`](infra/aws) runs the same images on Amazon EKS with RDS PostgreSQL and ElastiCache. It was created, tested and destroyed on 27 December 2026. The first run lost 48 of 43,971 requests when a node was removed; pods now keep serving for 10 seconds while the cluster stops sending them customers, and the second run lost none.
 
 To see a bad release stopped, run the workflow by hand with `simular_fallo_en=test` or `nube`. The candidate then charges 19 % VAT instead of 18 %: it starts and reports healthy, and only the quote test catches it.
 
@@ -70,7 +73,7 @@ The assistant, the change data capture stack, n8n and BI are in [`docs/GUIA.md`]
 ## Known limits
 
 - This is a portfolio project. It has never served real customers.
-- The load test is a regression check with 20 customers on one CI machine. It does not measure maximum capacity.
+- The load test in the pipeline is a regression check with 20 customers on one CI machine. The EKS rehearsal reached 150. Neither measures maximum capacity.
 - In Kubernetes, rollback restores configuration, not code, because all versions share one local image tag in CI. In Google Cloud each version has its own image, so code goes back too.
 - Production has no high availability: one instance and one small database, to stay in the free tier. Budget data arrives hours late, so the spending cut-off is a safety net, not an exact limit.
 - The store has no user login. The limit per visitor is by IP address.

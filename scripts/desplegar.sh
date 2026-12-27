@@ -12,7 +12,7 @@ version_de() { kubectl -n "$ns" get deploy/"$1" -o jsonpath='{.spec.template.spe
 probar() {   # todo pasa por la tienda (nginx), como un cliente: buscar con error de tipeo, cotizar y leer el balance
   kubectl -n "$ns" port-forward svc/web "$puerto":80 >/dev/null 2>&1 & pf=$!
   trap 'kill $pf 2>/dev/null || true' RETURN
-  sleep 3
+  curl -s --retry 40 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$puerto/" >/dev/null   # el tunel tarda en abrir
   for a in "${apps[@]}"; do [ "$(version_de "$a")" = "$1" ] || return 1; done
   local u="http://127.0.0.1:$puerto/api"
   probar_tienda "$u"

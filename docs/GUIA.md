@@ -94,6 +94,21 @@ Carga de clientes simultáneos: `k6 run -e BASE=http://127.0.0.1:8080 -e VUS=50 
 
 **Operación.** Registros: `gcloud logging read 'resource.labels.service_name="tienda"'`. Volver a una versión: `gcloud run services update-traffic tienda --to-revisions <revisión>=100`. Si el freno actuó, revisar la causa en Facturación y volver a vincular la cuenta. Agregar un servicio con su propia base: sumarlo a `con_base` en `terraform.tfvars`, aplicar y reiniciar la máquina `postgres` (crea el usuario y la base al arrancar). Restaurar datos: crear un disco desde la última copia de `postgres-datos` y reemplazarlo en la máquina.
 
+### Amazon EKS (ensayo, creado y destruido el 27-dic-2026)
+`infra/aws` corre las mismas imágenes en Kubernetes administrado: 3 nodos, RDS PostgreSQL 17, ElastiCache Valkey (compatible con Redis), más pods con la carga (HPA) y nunca cero pods al retirar un nodo (PDB). La clave de la base nace en Secrets Manager.
+
+| Prueba (`infra/aws/probar.sh`) | Resultado |
+|---|---|
+| 150 clientes a la vez durante 3 minutos, retirando un nodo a mitad de camino | 44 513 peticiones, 0 errores; p95 de 3 ms al buscar, 38 ms al comprar y 120 ms con el asesor |
+| Más pods con la carga | Pedidos subió solo de 2 a 6 |
+| Versión que cobra IGV de 19 % | La cotización la detecta y los 4 servicios vuelven a la versión anterior |
+
+**Lo que apareció.** En la primera corrida, retirar el nodo costó 48 errores de 43 971: los pods se apagaban antes de que el clúster dejara de enviarles clientes. Ahora siguen atendiendo 10 s más (`preStop`). El plan gratuito de AWS no deja crear Aurora con Terraform; se usó RDS, que también es PostgreSQL.
+
+Límites: el generador de carga corre dentro del clúster, así que no cuenta el viaje por internet. No hay entrada pública. Un solo nodo de Redis y una sola zona para la base.
+
+Repetir: `terraform -chdir=infra/aws init -backend-config=bucket=<bucket del estado>`, `apply` y `ORIGEN=<registro> VERSION=<etiqueta> bash infra/aws/probar.sh`. Cuesta unos US$0,35 por hora: al terminar, `terraform -chdir=infra/aws destroy`.
+
 ### Kubernetes (kind) en cada push
 `.github/workflows/cascada.yml`: pruebas de los servicios (Rust, .NET, Angular, asistente) → imágenes sin CVE críticas (Trivy) → Kubernetes (kind) dev → test → prod.
 En cada ambiente se prueba como un cliente (buscar con error de tipeo, cotizar, leer el balance) y, si falla, **rollback automático verificado de la configuración**. Límite: todas las versiones usan la misma imagen local `tienda-*:ci` (`imagePullPolicy: Never`), así que `kubectl rollout undo` restaura la plantilla del despliegue (`APP_VERSION`, `IGV_TASA`…), no el código: una imagen rota seguiría rota. Revertir código exigiría imágenes etiquetadas por versión y `kubectl set image` (no se hizo: no se pudo probar con kind). En kind el asistente corre con 1 réplica por ambiente (memoria del runner).

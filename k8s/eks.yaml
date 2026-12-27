@@ -1,0 +1,47 @@
+# Lo que agrega un cluster real sobre apps.yaml: mas pods con la carga y nunca cero pods al retirar un nodo.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: buscador}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: buscador}
+  minReplicas: 2
+  maxReplicas: 6
+  metrics: [{type: Resource, resource: {name: cpu, target: {type: Utilization, averageUtilization: 70}}}]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: pedidos}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: pedidos}
+  minReplicas: 2
+  maxReplicas: 6
+  metrics: [{type: Resource, resource: {name: cpu, target: {type: Utilization, averageUtilization: 70}}}]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: asistente}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: asistente}
+  minReplicas: 2
+  maxReplicas: 4
+  metrics: [{type: Resource, resource: {name: cpu, target: {type: Utilization, averageUtilization: 70}}}]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: buscador}
+spec: {minAvailable: 1, selector: {matchLabels: {app: buscador}}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: pedidos}
+spec: {minAvailable: 1, selector: {matchLabels: {app: pedidos}}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: web}
+spec: {minAvailable: 1, selector: {matchLabels: {app: web}}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: asistente}
+spec: {minAvailable: 1, selector: {matchLabels: {app: asistente}}}

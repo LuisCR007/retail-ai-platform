@@ -10,6 +10,8 @@ dist/
 *.json.tmp
 b.json
 c.json
+a.json
+o.json
 TestResults/
 __pycache__/
 bi/muestra/
