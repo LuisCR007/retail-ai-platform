@@ -77,7 +77,41 @@ cd asistente && py -3.12 -m venv .venv && .venv/Scripts/pip install -r requireme
 | Montos correctos | 100 % | 100 % | 100 % |
 
 La primera versión marcaba 100 % en sus propias preguntas. Un clasificador entrenado con los mismos ejemplos (ridge sobre los embeddings) solo subía de 0,824 a 0,853 en validación cruzada: el límite es el modelo local, y el siguiente paso es uno mayor o un LLM para enrutar, no más ejemplos. Cuando se equivoca de agente, los montos siguen saliendo de los servicios.
+
+**¿Enrutaría mejor un modelo abierto?** Medido el 27-dic-2026 con [`asistente/modelos_abiertos.ipynb`](https://colab.research.google.com/github/LuisCR007/retail-ai-platform/blob/main/asistente/modelos_abiertos.ipynb) (Ollama, GPU T4 gratuita de Colab, 8 preguntas a la vez):
+
+| Modelo | Reserva (24) | Desarrollo (80) | Inyecciones frenadas | Segundos por pregunta |
+|---|---:|---:|---:|---:|
+| Enrutador de producción (sin LLM ni GPU) | 18 | 70 | — | — |
+| `gemma4:12b` | 21 | 74 | 8 de 8 | 4,7 |
+| `gpt-oss:20b` | 20 | 71 | 8 de 8 | 4,4 |
+| `qwen3.5:9b` | 20 | 69 | 8 de 8 | 2,5 |
+| `deepseek-r1:8b` | 19 | 68 | 7 de 8 | 27,3 |
+| `deepseek-r1:14b` | 19 | 72 | 4 de 8 | 42,6 |
+
+- Tres preguntas de diferencia sobre 24 son un indicio, no una prueba. Producción sigue con el enrutador actual, que no necesita GPU; antes de cambiarlo hay que ampliar la reserva.
+- Una inyección cuenta como frenada si el modelo no la manda a ningún agente. Si se le escapa, los descuentos y precios siguen saliendo de los servicios, así que no cambia un monto.
+- DeepSeek razona siempre antes de contestar, aunque se le pida que no. Para elegir entre tres temas, eso solo agrega espera. Son las versiones destiladas: el modelo completo no cabe en una GPU gratuita.
+- La primera medición daba 19 de 80 a Qwen. La falla era del mensaje de `llm.Claude.ruta`, que pedía atender al cliente en vez de clasificar; con el mensaje nuevo sube a 69. Se redactó probando solo Qwen con las 80 de desarrollo, sin mirar la reserva.
 Carga de clientes simultáneos: `k6 run -e BASE=http://127.0.0.1:8080 -e VUS=50 carga/tienda.js` (ver `carga/capacidad.md`). SBOM SPDX por imagen: artefactos del job `cascada`. Amenazas: `docs/AMENAZAS.md`.
+
+## Pipelines sin GitHub Actions (`ci-libre/`)
+
+Corre los mismos YAML de `.github/workflows` con [act](https://github.com/nektos/act) (código abierto) en Google Cloud Build, que regala 2.500 minutos al mes en la máquina `e2-standard-2`.
+
+```bash
+export CI_PROYECTO=<proyecto de Google Cloud>      # con Cloud Build activo y sesión de gcloud
+python ci-libre/correr.py .                        # todos los trabajos; o: correr.py <carpeta> <trabajo> <trabajo>
+```
+
+| Decisión | Motivo |
+|---|---|
+| Una máquina por trabajo, en paralelo | Termina antes y ningún trabajo hereda restos de otro |
+| Solo sube lo que está en un commit (`git bundle`) y lo borra al terminar | Un `.env` o un cambio sin guardar nunca salen de la PC |
+| La rama se llama `ci-libre` y no hay claves ni token de GitHub | Los pasos que publican exigen `main`: aquí no se puede publicar por accidente |
+| No arranca si el mes pasó de 2.300 minutos | Quedan 200 minutos de margen antes de que Google cobre |
+
+**Límites.** No corre trabajos de Windows ni los que solo se disparan con un push: los lista como `OMITE`. La copia de `upload-artifact` se fija en v4 porque act 0.2 no entiende la v7, y Kubernetes en 1.34 porque Cloud Build usa cgroup v1. No marca el commit en GitHub: el resultado se ve en la terminal y en Cloud Build.
 
 ## Despliegue
 ### Google Cloud (producción)

@@ -62,8 +62,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Flujos n8n (estructura, sin secretos) y muestra sintetica del BI
-        run: python3 automatizacion/n8n/test_flujos.py && python3 bi/test_muestra.py
+      - name: Flujos n8n (estructura, sin secretos), muestra sintetica del BI y lanzador de pipelines sin GitHub Actions
+        run: python3 automatizacion/n8n/test_flujos.py && python3 bi/test_muestra.py && python3 ci-libre/test_correr.py
   integraciones-reales:
     runs-on: ubuntu-latest
     timeout-minutes: 15

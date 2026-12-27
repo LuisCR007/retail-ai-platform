@@ -46,6 +46,7 @@ Solid lines run in production on Google Cloud and are tested in CI on every push
 | What | Result | How |
 |---|---|---|
 | Assistant on 24 questions never used for tuning | Correct amounts 100 %, right document found (recall@3) 100 %, routing 75 %, refusals 80 % | [`docs/GUIA.md`](docs/GUIA.md) |
+| Five open models routing the same 24 questions (Ollama on a free Colab GPU) | Best: Gemma 4 12B with 21 of 24; the production router gets 18. A hint, not proof, with so few questions | [Notebook](https://colab.research.google.com/github/LuisCR007/retail-ai-platform/blob/main/asistente/modelos_abiertos.ipynb), [`docs/GUIA.md`](docs/GUIA.md) |
 | 20 simultaneous customers for 30 s | 1,007 requests, 0 errors; p95 is 7 ms for search and 54 ms for checkout | [`carga/capacidad.md`](carga/capacidad.md) |
 | Amazon EKS: 150 simultaneous customers for 3 minutes while a node is removed | 44,513 requests, 0 errors; p95 is 3 ms for search and 38 ms for checkout | [`infra/aws/probar.sh`](infra/aws/probar.sh) |
 | Recommendations | Trained on 160,000 synthetic baskets; the script fails if it does not beat best sellers on 40,000 held-out ones | [`recomendador/entrenar.py`](recomendador/entrenar.py) |
@@ -57,6 +58,8 @@ Each push runs the Rust, .NET, Angular and Python tests, Playwright, Terraform v
 **Production.** One Cloud Run service with four containers (only nginx receives traffic), PostgreSQL 17 on a private machine with a separate disk and daily snapshots, and passwords in Secret Manager. GitHub Actions signs in with a short-lived identity, so no cloud key is stored anywhere. Everything is Terraform in [`infra/gcp`](infra/gcp) and is sized for the free tier.
 
 **AWS rehearsal.** [`infra/aws`](infra/aws) runs the same images on Amazon EKS with RDS PostgreSQL and ElastiCache. It was created, tested and destroyed on 27 December 2026. The first run lost 48 of 43,971 requests when a node was removed; pods now keep serving for 10 seconds while the cluster stops sending them customers, and the second run lost none.
+
+**Without GitHub Actions.** [`ci-libre/correr.py`](ci-libre/correr.py) runs the same workflow files with [act](https://github.com/nektos/act) on Google Cloud Build, inside its 2,500 free minutes a month. Each job gets its own machine, only committed code is uploaded, and nothing is published to a cloud. I use it for my private repositories.
 
 To see a bad release stopped, run the workflow by hand with `simular_fallo_en=test` or `nube`. The candidate then charges 19 % VAT instead of 18 %: it starts and reports healthy, and only the quote test catches it.
 
