@@ -168,3 +168,27 @@ resource "google_cloud_run_v2_service" "con_base" {
 output "urls" {
   value = merge({ for k, s in google_cloud_run_v2_service.con_base : k => s.uri }, { tienda = google_cloud_run_v2_service.tienda.uri }, { for k, s in google_cloud_run_v2_service.simple : k => s.uri })
 }
+
+# Visita cada 10 minutos desde 3 regiones: avisa si algo cae y evita que un visitante espere el arranque (hasta 45 s en la tienda).
+# Costo cero: 52 mil visitas al mes de 1 millon gratis, y Cloud Run no cobra la instancia mientras no atiende.
+resource "google_monitoring_uptime_check_config" "servicio" {
+  for_each = merge(
+    { tienda = [google_cloud_run_v2_service.tienda.uri, "/health"] },
+    { for k, s in google_cloud_run_v2_service.simple : k => [s.uri, "/health"] },
+    { for k, s in google_cloud_run_v2_service.con_base : k => [s.uri, var.con_base[k].salud] },
+  )
+  display_name     = each.key
+  period           = "600s"
+  timeout          = "60s"
+  selected_regions = ["USA_IOWA", "USA_OREGON", "USA_VIRGINIA"]
+  http_check {
+    path         = each.value[1]
+    port         = 443
+    use_ssl      = true
+    validate_ssl = true
+  }
+  monitored_resource {
+    type   = "uptime_url"
+    labels = { project_id = var.proyecto, host = trimprefix(each.value[0], "https://") }
+  }
+}
