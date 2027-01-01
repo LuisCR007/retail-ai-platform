@@ -4,7 +4,8 @@
 
 Cada trabajo va en su propia maquina, en paralelo, con el mismo YAML que usa GitHub. Solo sube lo que esta en un commit (git bundle) y
 borra la copia al terminar. La rama se llama `ci-libre`, asi que los pasos que publican en la nube (solo desde main) no corren.
-Freno: no arranca si el mes ya paso de MINUTOS_MAX (Google regala 2.500 al mes en esta maquina). Necesita gcloud con sesion y PyYAML."""
+Freno: no arranca si el mes ya paso de MINUTOS_MAX. Google anuncia 2.500 minutos gratis al mes, pero en diciembre de 2026 registro 596 a precio
+de lista (US$0,006 por minuto): cuenta con pagarlos hasta ver el credito en tu factura. Necesita gcloud con sesion y PyYAML."""
 import datetime
 import io
 import json
@@ -21,7 +22,7 @@ import urllib.parse
 import urllib.request
 
 PROYECTO = os.environ.get("CI_PROYECTO", "")
-MINUTOS_MAX = 2300
+MINUTOS_MAX = 60   # unos US$0,36 al mes
 API = "https://cloudbuild.googleapis.com/v1/projects/"
 # act 0.2 no entiende upload-artifact v7 ni download-artifact v8 (github.com/nektos/act/issues/6114): aqui se cambian por la v4.
 ARTEFACTOS = {"actions/upload-artifact@": "ea165f8d65b6e75b540449e92b4886f43607fa02", "actions/download-artifact@": "d3f86a106a0bac45b974a628896c90dbdf5c8093"}
@@ -143,7 +144,7 @@ def main(repo, pedidos):
         sys.exit(f"No existen o no corren aqui: {', '.join(falta)}")
     g, aqui = Google(), pathlib.Path(__file__).parent
     if (usados := minutos_del_mes(g)) > MINUTOS_MAX:
-        sys.exit(f"Van {usados:.0f} minutos este mes: no arranco para no salir de lo gratis.")
+        sys.exit(f"Van {usados:.0f} minutos este mes: no arranco, el tope es {MINUTOS_MAX} para no gastar de mas.")
     commit = subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
     bundle = subprocess.run(["git", "-C", repo, "bundle", "create", "-q", "-", "HEAD"], capture_output=True, check=True).stdout
     paquete = io.BytesIO()

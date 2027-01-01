@@ -97,7 +97,7 @@ Carga de clientes simultáneos: `k6 run -e BASE=http://127.0.0.1:8080 -e VUS=50 
 
 ## Pipelines sin GitHub Actions (`ci-libre/`)
 
-Corre los mismos YAML de `.github/workflows` con [act](https://github.com/nektos/act) (código abierto) en Google Cloud Build, que regala 2.500 minutos al mes en la máquina `e2-standard-2`.
+Corre los mismos YAML de `.github/workflows` con [act](https://github.com/nektos/act) (código abierto) en Google Cloud Build. Google anuncia 2.500 minutos gratis al mes en la máquina `e2-standard-2`, pero en diciembre de 2026 registró 596 a precio de lista (unos US$3,60) y mi freno de gasto apagó el proyecto. Por eso el script se detiene a los 60 minutos del mes.
 
 ```bash
 export CI_PROYECTO=<proyecto de Google Cloud>      # con Cloud Build activo y sesión de gcloud
@@ -109,7 +109,7 @@ python ci-libre/correr.py .                        # todos los trabajos; o: corr
 | Una máquina por trabajo, en paralelo | Termina antes y ningún trabajo hereda restos de otro |
 | Solo sube lo que está en un commit (`git bundle`) y lo borra al terminar | Un `.env` o un cambio sin guardar nunca salen de la PC |
 | La rama se llama `ci-libre` y no hay claves ni token de GitHub | Los pasos que publican exigen `main`: aquí no se puede publicar por accidente |
-| No arranca si el mes pasó de 2.300 minutos | Quedan 200 minutos de margen antes de que Google cobre |
+| No arranca si el mes pasó de 60 minutos | Son unos US$0,36: cabe en el tope de gasto aunque Google los cobre |
 
 **Límites.** No corre trabajos de Windows ni los que solo se disparan con un push: los lista como `OMITE`. La copia de `upload-artifact` se fija en v4 porque act 0.2 no entiende la v7, y Kubernetes en 1.34 porque Cloud Build usa cgroup v1. No marca el commit en GitHub: el resultado se ve en la terminal y en Cloud Build.
 

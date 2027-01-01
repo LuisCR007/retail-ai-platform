@@ -58,6 +58,15 @@ jobs:
       - run: npm ci --no-fund && npx ng build && npx playwright install --with-deps chromium
       - name: Compra completa y accesibilidad (APIs simuladas, sin backend)
         run: npx playwright test --project=simulado
+  demo-navegador:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: "24"}
+      - run: rustup toolchain install 1.100.1 --profile minimal -c clippy,rustfmt -t wasm32-unknown-unknown && rustup default 1.100.1
+      - name: La demo cobra y busca igual que produccion
+        run: cd demo && cargo fmt --check && cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings && node construir.js --sin-web && node --test prueba.js
   automatizacion-y-bi:
     runs-on: ubuntu-latest
     steps:
@@ -135,7 +144,7 @@ jobs:
       - name: Reserva (informa, no frena; sin reserva.json no hace nada)
         run: .venv/bin/python evaluar.py --bd "$PRUEBAS_DATABASE_URL" --esquema eval_ci --reserva
   cascada:
-    needs: [buscador-rust, pedidos-dotnet, web-angular, web-e2e, automatizacion-y-bi, integraciones-reales, cdc-marketing, nube-terraform, aws-terraform, snowflake-terraform, asistente-python]
+    needs: [buscador-rust, pedidos-dotnet, web-angular, web-e2e, demo-navegador, automatizacion-y-bi, integraciones-reales, cdc-marketing, nube-terraform, aws-terraform, snowflake-terraform, asistente-python]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions: {contents: read, id-token: write}   # identidad de corta vida para Google Cloud: no hay claves guardadas

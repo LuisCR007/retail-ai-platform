@@ -2,6 +2,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
+#[cfg(not(target_arch = "wasm32"))] // la demo del navegador solo usa el motor, sin servidor web
 pub mod recomendaciones;
 
 #[derive(Clone, Deserialize, Serialize)]

@@ -1,0 +1,31 @@
+{
+ "tipos": {
+  "Taladro percutor": "Hammer drill", "Taladro inalámbrico": "Cordless drill", "Amoladora angular": "Angle grinder", "Sierra circular": "Circular saw",
+  "Lijadora orbital": "Orbital sander", "Rotomartillo": "Rotary hammer", "Martillo de carpintero": "Claw hammer", "Destornillador plano": "Flat screwdriver",
+  "Alicate universal": "Combination pliers", "Llave francesa": "Adjustable wrench", "Serrucho": "Hand saw", "Wincha": "Tape measure",
+  "Pintura látex": "Latex paint", "Esmalte sintético": "Enamel paint", "Imprimante": "Primer", "Rodillo": "Paint roller", "Brocha": "Paint brush",
+  "Tubo PVC": "PVC pipe", "Codo PVC": "PVC elbow", "Llave de paso": "Shut-off valve", "Grifo de cocina": "Kitchen faucet", "Cinta teflon": "Teflon tape",
+  "Cable eléctrico": "Electric cable", "Interruptor simple": "Light switch", "Tomacorriente doble": "Double outlet", "Foco LED": "LED bulb",
+  "Extensión eléctrica": "Extension cord", "Manguera": "Garden hose", "Tijera de podar": "Pruning shears", "Pala": "Shovel", "Carretilla": "Wheelbarrow"
+ },
+ "palabras": {"pulg": "in", "pies3": "ft3", "blanco": "white", "negro": "black", "rojo": "red", "azul": "blue", "gris": "gray", "verde": "green"},
+ "categorias": {"Herramientas eléctricas": "Power tools", "Herramientas manuales": "Hand tools", "Pinturas": "Paint", "Gasfitería": "Plumbing", "Electricidad": "Electrical", "Jardín": "Garden"},
+ "politicas": [
+  ["garantia.md", "Warranty", "Power tools have a 24-month warranty from the date on the receipt. It covers manufacturing defects in the motor, the switch and internal parts.", "how long is the warranty, drill broke, my tool stopped working after a month, can you fix it, guarantee, repair"],
+  ["garantia.md", "Warranty", "Hand tools and accessories have a 12-month warranty. Drill bits, discs and sandpaper have none, because they wear out with normal use.", "warranty on a hammer, hand tools guarantee, drill bits worn out"],
+  ["devoluciones.md", "Returns", "You can return an unused product within 30 calendar days, with its receipt and original packaging. The refund goes to the same payment method within 7 business days.", "can I return it, refund, money back, wrong size, exchange, change my mind"],
+  ["devoluciones.md", "Returns", "If the product arrived damaged, tell us within 48 hours and send photos. We replace it at no cost.", "arrived damaged, broken on delivery, package was hit"],
+  ["devoluciones.md", "Returns", "If you bought with a basket discount and return only part of it, we refund what you paid for each item, and the ones you keep hold their discounted price.", "return part of the basket, partial return, keep the discount"],
+  ["entregas.md", "Delivery", "We deliver in Lima and Callao in 24 to 48 business hours. Other provinces take 3 to 7 business days.", "how long does shipping take, delivery time, ship to Arequipa, when will it arrive"],
+  ["entregas.md", "Delivery", "You can also pick up your order at the store, normally in less than 4 hours. We hold it for 5 days.", "pick up in store, collect my order"],
+  ["facturacion.md", "Invoices", "We issue an electronic receipt or an electronic invoice. For an invoice, give your company tax ID when you buy.", "I need an invoice, company name, tax id, receipt"],
+  ["facturacion.md", "Invoices", "Listed prices include 18% VAT. The receipt shows the net value, the VAT and the total separately.", "does the price include tax, VAT, IGV"],
+  ["pagos.md", "Payment", "We accept credit and debit cards, bank transfer, digital wallets and cash in store. Cash on delivery is available only in Lima.", "how can I pay, payment methods, credit card, cash, do you accept"],
+  ["pagos.md", "Payment", "Installments depend on the bank that issued your card. The store charges no interest of its own.", "pay in installments, monthly payments, interest"],
+  ["instalacion.md", "Installation", "We install faucets, lamps, locks, shelves and doors at home. We do not do plumbing or wiring inside walls.", "do you install, can someone come and install the faucet, installation service"],
+  ["seguridad.md", "Safety", "Always wear a helmet, goggles and gloves when you use drills, grinders or saws. To cut or sand, add a dust mask and ear protection.", "what should I wear, safety, protect myself, avoid an accident"],
+  ["atencion-cliente.md", "Customer service", "We are open Monday to Saturday from 8:00 to 18:00 and Sundays from 9:00 to 13:00, in store and by chat.", "opening hours, what time do you open, are you open on sunday, schedule"],
+  ["atencion-cliente.md", "Customer service", "To file a complaint you need your order number. We answer within 15 business days, and almost always sooner.", "complaint, I want to complain, claim"],
+  ["canasta-y-descuentos.md", "Basket discounts", "The basket discount depends on how many different products you take, and the order system calculates it with fixed rules. It never goes above 10%. Neither the assistant nor the staff can raise it.", "maximum discount, can you give me a bigger discount, how much off, negotiate"]
+ ]
+}
