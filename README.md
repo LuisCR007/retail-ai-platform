@@ -59,7 +59,7 @@ Each push runs the Rust, .NET, Angular and Python tests, Playwright, Terraform v
 
 **AWS rehearsal.** [`infra/aws`](infra/aws) runs the same images on Amazon EKS with RDS PostgreSQL and ElastiCache. It was created, tested and destroyed on 27 December 2026. The first run lost 48 of 43,971 requests when a node was removed; pods now keep serving for 10 seconds while the cluster stops sending them customers, and the second run lost none.
 
-**Without GitHub Actions.** [`ci-libre/correr.py`](ci-libre/correr.py) runs the same workflow files with [act](https://github.com/nektos/act) on Google Cloud Build, inside its 2,500 free minutes a month. Each job gets its own machine, only committed code is uploaded, and nothing is published to a cloud. I use it for my private repositories.
+**Without GitHub Actions.** [`ci-libre/correr.py`](ci-libre/correr.py) runs the same workflow files with [act](https://github.com/nektos/act) on Google Cloud Build. Each job gets its own machine, only committed code is uploaded, and nothing is published to a cloud. It is not free in practice: Google advertises 2,500 free minutes a month, yet it recorded 596 of mine at list price (about US$3.60) and my own budget brake shut the project down. The script now stops at 60 minutes a month.
 
 To see a bad release stopped, run the workflow by hand with `simular_fallo_en=test` or `nube`. The candidate then charges 19 % VAT instead of 18 %: it starts and reports healthy, and only the quote test catches it.
 
