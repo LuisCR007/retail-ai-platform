@@ -8,7 +8,7 @@
 
 The business is fictitious and all data is synthetic. Code comments and detailed docs are in Spanish.
 
-**[Open the live store](https://tienda-mw5t276tlq-uc.a.run.app)** (sleeps when idle, so the first page can take up to a minute) · [Business case](https://luiscr007.github.io/en/proyectos/retail/) · [Live dashboard](https://luckyreindeer1697.grafana.net/public-dashboards/27f4e6c6f55b4508bb0138fee474a119) · [Guía en español](docs/GUIA.md)
+**[Try the store in your browser](https://luiscr007.github.io/tienda/?q=cordlss+drill#en)** (opens in a second, nothing to install) · [Full version on Google Cloud](https://tienda-mw5t276tlq-uc.a.run.app) (paused when the monthly budget runs out) · [Business case](https://luiscr007.github.io/en/proyectos/retail/) · [Live dashboard](https://luckyreindeer1697.grafana.net/public-dashboards/27f4e6c6f55b4508bb0138fee474a119) · [Guía en español](docs/GUIA.md)
 
 ## Architecture
 
@@ -63,11 +63,16 @@ Each push runs the Rust, .NET, Angular and Python tests, Playwright, Terraform v
 
 To see a bad release stopped, run the workflow by hand with `simular_fallo_en=test` or `nube`. The candidate then charges 19 % VAT instead of 18 %: it starts and reports healthy, and only the quote test catches it.
 
+## Browser demo
+
+[`demo/`](demo) is the same Angular store with no server behind it. The search engine is the production Rust code compiled to WebAssembly. Orders are a JavaScript copy of the accounting rules, checked against 300 sales and returns calculated by the .NET code. The assistant there is a simple rule-based version; the LangGraph one runs only in the full version.
+
 ## Run it
 
 ```bash
 cd buscador && cargo test
 PRUEBAS_BD="Host=...;Database=...;Username=...;Password=..." dotnet test --project pedidos.tests   # throwaway database only
+cd demo && node construir.js && node --test prueba.js   # browser demo, needs the wasm32-unknown-unknown Rust target
 cd web && npm ci && npx ng build && npx playwright install chromium && npx playwright test --project=simulado
 ```
 

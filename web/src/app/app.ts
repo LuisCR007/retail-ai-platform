@@ -2,6 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { Asesor, Producto } from './asesor';
 import { Contador } from './contador';
+import { en, t } from './idioma';
 
 interface Resultado { sku: string; nombre: string; precio: number; }
 interface LineaAsiento { cuenta: string; glosa: string; debe: number; haber: number; }
@@ -12,53 +13,57 @@ interface Linea { producto: Resultado; cantidad: number; }
   selector: 'app-root',
   imports: [DecimalPipe, Asesor, Contador],
   template: `
-    <header><h1>Ferretería</h1><p>Busca como escribes: con o sin tildes, con errores de tipeo.</p></header>
+    <header><div><h1>{{ t('Ferretería', 'Hardware store') }}</h1><p>{{ t('Busca como escribes: con o sin tildes, con errores de tipeo.', 'Type it your way, typos included.') }}</p></div>
+      <a [href]="en ? '#es' : '#en'" [attr.lang]="en ? 'es' : 'en'">{{ en ? 'Español' : 'English' }}</a></header>
     <main>
       <section>
-        <label for="q">Buscar producto</label>
-        <input id="q" type="search" placeholder="taladro percutor, pintura látex…" (input)="escribir($any($event.target).value)" />
-        @if (corregida()) { <p class="nota">Mostrando resultados para <b>{{ corregida() }}</b></p> }
+        <label for="q">{{ t('Buscar producto', 'Search products') }}</label>
+        <input id="q" type="search" [placeholder]="t('taladro percutor, pintura látex…', 'hammer drill, latex paint…')" maxlength="200" [value]="inicial" (input)="escribir($any($event.target).value)" #q />
+        <p class="ejemplos"><span>{{ t('Prueba con un error:', 'Try a typo:') }}</span>
+          @for (e of ejemplos; track e) { <button type="button" (click)="q.value = e; escribir(e)">{{ e }}</button> }</p>
+        @if (corregida()) { <p class="nota">{{ t('Mostrando resultados para', 'Showing results for') }} <b>{{ corregida() }}</b></p> }
         <ul class="resultados">
           @for (r of resultados(); track r.sku) {
             <li><span>{{ r.nombre }}</span><b>S/ {{ r.precio | number: '1.2-2' }}</b>
-              <button (click)="agregar(r)" [attr.aria-label]="'Agregar ' + r.nombre">Agregar</button></li>
-          } @empty { @if (consulta()) { <li>Sin resultados.</li> } }
+              <button (click)="agregar(r)" [attr.aria-label]="t('Agregar', 'Add') + ' ' + r.nombre">{{ t('Agregar', 'Add') }}</button></li>
+          } @empty { @if (consulta()) { <li>{{ t('Sin resultados.', 'No results.') }}</li> } }
         </ul>
       </section>
       <aside>
-        <h2>Carrito ({{ unidades() }})</h2>
-        <label for="tienda">Recoger en</label>
+        <h2>{{ t('Carrito', 'Cart') }} ({{ unidades() }})</h2>
+        <label for="tienda">{{ t('Recoger en', 'Pick up at') }}</label>
         <select id="tienda" (change)="elegirTienda($any($event.target).value)">
           @for (t of tiendas; track t.id) { <option [value]="t.id">{{ t.nombre }}</option> }
         </select>
+        @if (!carrito().length && !pedido()) { <p class="nota">{{ t('Agrega dos productos distintos y el precio baja solo.', 'Add two different products and the price drops by itself.') }}</p> }
         @for (l of carrito(); track l.producto.sku) {
           <div class="linea"><span>{{ l.cantidad }} × {{ l.producto.nombre }}
-              @if (stock()[l.producto.sku] !== undefined) { <small [class.error]="stock()[l.producto.sku] < l.cantidad">{{ stock()[l.producto.sku] }} disponibles</small> }</span>
-            <button (click)="quitar(l.producto.sku)" [attr.aria-label]="'Quitar ' + l.producto.nombre">−</button></div>
+              @if (stock()[l.producto.sku] !== undefined) { <small [class.error]="stock()[l.producto.sku] < l.cantidad">{{ stock()[l.producto.sku] }} {{ t('disponibles', 'available') }}</small> }</span>
+            <button (click)="quitar(l.producto.sku)" [attr.aria-label]="t('Quitar', 'Remove') + ' ' + l.producto.nombre">−</button></div>
         }
         @if (cotizacion(); as c) {
           <dl>@if (c.descuentoPct > 0) {
-              <dt>Precio de lista</dt><dd>S/ {{ c.totalLista | number: '1.2-2' }}</dd>
-              <dt>Descuento por canasta {{ c.descuentoPct }} %</dt><dd>−S/ {{ c.totalLista - c.total | number: '1.2-2' }}</dd>
+              <dt>{{ t('Precio de lista', 'List price') }}</dt><dd>S/ {{ c.totalLista | number: '1.2-2' }}</dd>
+              <dt>{{ t('Descuento por canasta', 'Basket discount') }} {{ c.descuentoPct }} %</dt><dd>−S/ {{ c.totalLista - c.total | number: '1.2-2' }}</dd>
               }
-              <dt>Valor de venta</dt><dd>S/ {{ c.valorVenta | number: '1.2-2' }}</dd>
-              <dt>IGV 18 %</dt><dd>S/ {{ c.igv | number: '1.2-2' }}</dd>
+              <dt>{{ t('Valor de venta', 'Net value') }}</dt><dd>S/ {{ c.valorVenta | number: '1.2-2' }}</dd>
+              <dt>{{ t('IGV 18 %', 'VAT 18%') }}</dt><dd>S/ {{ c.igv | number: '1.2-2' }}</dd>
               <dt>Total</dt><dd><b>S/ {{ c.total | number: '1.2-2' }}</b></dd></dl>
-          <button class="comprar" [disabled]="enviando()" (click)="comprar()">Comprar</button>
+          <button class="comprar" [disabled]="enviando()" (click)="comprar()">{{ t('Comprar', 'Buy') }}</button>
         }
         @if (pedido(); as p) {
-          <h3>Pedido N.° {{ p.id }}: asiento contable generado</h3>
-          <table><thead><tr><th>Cuenta</th><th>Glosa</th><th>Debe</th><th>Haber</th></tr></thead>
+          <h3>{{ t('Pedido N.°', 'Order no.') }} {{ p.id }}: {{ t('asiento contable generado', 'accounting entry posted') }}</h3>
+          <table><thead><tr><th>{{ t('Cuenta', 'Account') }}</th><th>{{ t('Glosa', 'Description') }}</th><th>{{ t('Debe', 'Debit') }}</th><th>{{ t('Haber', 'Credit') }}</th></tr></thead>
             <tbody>@for (a of p.asiento; track a.cuenta) {
               <tr><td>{{ a.cuenta }}</td><td>{{ a.glosa }}</td><td>{{ a.debe | number: '1.2-2' }}</td><td>{{ a.haber | number: '1.2-2' }}</td></tr>
             }</tbody></table>
-          <p><a [href]="'/api/pedidos/' + p.id + '/comprobante'" target="_blank" rel="noopener">Ver boleta electrónica (XML)</a></p>
-          <h3>¿Quieres devolver algo?</h3>
+          <p class="boleta"><a [href]="'/api/pedidos/' + p.id + '/comprobante'" target="_blank" rel="noopener">{{ t('Ver boleta electrónica (XML)', 'See the electronic receipt (XML)') }}</a></p>
+          <h3>{{ t('¿Quieres devolver algo?', 'Want to return something?') }}</h3>
           @for (l of p.lineas; track l.producto.sku) {
             <div class="linea"><span>{{ l.cantidad }} × {{ l.producto.nombre }}</span>
-              <button [disabled]="enviando() || l.cantidad === 0" (click)="devolver(p.id, l.producto.sku)" [attr.aria-label]="'Devolver uno: ' + l.producto.nombre">Devolver uno</button></div>
+              <button [disabled]="enviando() || l.cantidad === 0" (click)="devolver(p.id, l.producto.sku)" [attr.aria-label]="t('Devolver uno', 'Return one') + ': ' + l.producto.nombre">{{ t('Devolver uno', 'Return one') }}</button></div>
           }
-          @if (nota(); as n) { <p role="status">Nota de crédito N.° {{ n.id }} por <b>S/ {{ n.total | number: '1.2-2' }}</b>. El stock ya volvió a la tienda.</p> }
+          @if (nota(); as n) { <p role="status">{{ t('Nota de crédito N.°', 'Credit note no.') }} {{ n.id }} {{ t('por', 'for') }} <b>S/ {{ n.total | number: '1.2-2' }}</b>. {{ t('El stock ya volvió a la tienda.', 'The stock is back in the store.') }}</p> }
         }
         @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
       </aside>
@@ -67,6 +72,11 @@ interface Linea { producto: Resultado; cantidad: number; }
     <app-asesor (canasta)="agregarVarios($event)" />`,
 })
 export class App {
+  protected readonly t = t;
+  protected readonly en = en;
+  readonly ejemplos = en ? ['hamer dril', 'cordlss drill', 'paint bruhs'] : ['talador percutor', 'inalanbrico', 'pintura latx'];
+  // Un enlace puede abrir la tienda con una búsqueda hecha: /?q=talador
+  readonly inicial = (new URLSearchParams(location.search).get('q') ?? '').slice(0, 200);
   consulta = signal('');
   resultados = signal<Resultado[]>([]);
   corregida = signal<string | null>(null);
@@ -84,6 +94,8 @@ export class App {
   // Una clave por carrito: si el cliente pulsa dos veces "Comprar", el servidor no cobra dos veces.
   private clave = crypto.randomUUID();
   private espera?: ReturnType<typeof setTimeout>;
+
+  constructor() { if (this.inicial) this.escribir(this.inicial); }
 
   escribir(texto: string) {
     this.consulta.set(texto.trim());
@@ -168,7 +180,7 @@ export class App {
       if (!r.ok) throw new Error((await r.json().catch(() => null))?.detail ?? `Error ${r.status}`);
       return await r.json();
     } catch (e) {
-      this.error.set(e instanceof Error ? e.message : 'No se pudo completar la operación.');
+      this.error.set(e instanceof Error ? e.message : t('No se pudo completar la operación.', 'The operation could not be completed.'));
       return null;
     }
   }

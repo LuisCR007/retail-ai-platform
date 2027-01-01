@@ -20,3 +20,4 @@ marketing/salida/
 recomendador/canastas.jsonl
 asistente/.venv/
 .ruff_cache/
+demo/dist/
